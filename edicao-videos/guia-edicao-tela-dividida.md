@@ -107,3 +107,13 @@ Vídeo vertical 1080 × 1920. Medir em cada take, não "no olho": detectar o ros
 ## 7. Pendente
 
 - Assistir ao vídeo da referência para confirmar as medidas acima (tempos, proporção de tela dividida, posição exata das legendas) e avaliar o roteiro dele nos 11 elementos.
+
+## 8. Primeira aplicação: Cartas para Julieta v1 (30/11/2026)
+
+- Gravação de 2min35, take único. Depois de tirar as pausas, ficou com 2min27.
+- 40 planos. Tela dividida e imagem em tela cheia ocupam 42% do tempo, quase tudo na história da Sophie. Identificação, almas gêmeas, as três perguntas, o ahá ("Um homem bom nem sempre é o amor que combina com você"), a frase de impacto e o CTA ficam com ela sozinha.
+- Nivelamento: rosto medido a cada 0,5 s (`medir_rosto.py`); em cada plano, a mediana coloca os olhos em 35,5% da altura (ela sozinha) ou em 63% (tela dividida).
+- Ela sozinha: ampliação de 1,20 e 1,27 alternada a cada frase, para disfarçar o corte seco, com zoom de 4% dentro do plano.
+- L-cut: a imagem troca 0,2 s depois de a frase nova começar.
+- Imagens: fotos oficiais de divulgação do filme no TMDB, recortadas para não mostrar o título. O YouTube bloqueia o download aqui (verificação anti-robô), então cenas em movimento precisam vir do Diego pelo Drive.
+- Script de montagem: `render_cartas_para_julieta.py`.
