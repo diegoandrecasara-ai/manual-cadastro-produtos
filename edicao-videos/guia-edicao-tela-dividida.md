@@ -117,3 +117,9 @@ Vídeo vertical 1080 × 1920. Medir em cada take, não "no olho": detectar o ros
 - L-cut: a imagem troca 0,2 s depois de a frase nova começar.
 - Imagens: fotos oficiais de divulgação do filme no TMDB, recortadas para não mostrar o título. O YouTube bloqueia o download aqui (verificação anti-robô), então cenas em movimento precisam vir do Diego pelo Drive.
 - Script de montagem: `render_cartas_para_julieta.py`.
+
+## 9. Ajustes pedidos pelo Diego na v1 (30/11/2026)
+
+- **Sem vai e volta quando ela está sozinha.** Trocar de tamanho a cada frase (1,20 e 1,27) ficou estranho, com repique. Agora, quando ela fica sozinha por várias frases seguidas, o enquadramento é um só, com um zoom lento e contínuo (no máximo 5%), sem reiniciar a cada frase.
+- **Tela dividida em camadas, como no CapCut, e não em degradê.** O degradê ficou feio. Agora são três camadas: (1) o vídeo dela inteiro, (2) a imagem do filme na metade de cima, com borda reta, e (3) a Elisandra recortada do fundo (MODNet, suavizado entre quadros), por cima de tudo. O topo da cabeça fica na frente da imagem, com efeito 3D. Olhos em 60% da altura.
+- Script: `render_cartas_para_julieta_v2.py` (argumentos: pasta, saída, modelo modnet.onnx, segundos a renderizar).
