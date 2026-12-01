@@ -21,11 +21,11 @@ plan = {
     9: [(None, "A", [(26.0, 27.6, .5), (T(1, 43.5), T(1, 45.0), .45)])],               # a carta / Claire
     10: [(None, "A", [(59.6, 60.9, .5), (61.0, 62.4, .5)]), (46.96, "A", [(41.0, 42.6, .56)])],  # a busca / Charlie
     11: [(None, "A", [(T(1, 35.0), T(1, 36.6), .72)])],                    # Sophie e Charlie a noite
-    12: [(None, "A", [(T(1, 41.6), T(1, 43.0), .45), (T(2, 4.0), T(2, 5.9), .5)])],    # ela no carro
-    13: [(None, "A", [(T(1, 52.0), T(1, 53.7), .55), (T(1, 56.0), T(1, 57.0), .36)])], # caminhando / sorrindo
+    12: [(None, "A", [(T(1, 14.0), T(1, 15.0), .45), (T(2, 4.0), T(2, 5.9), .5)])],    # ela no carro
+    13: [(None, "A", [(T(1, 52.0), T(1, 53.1), .55), (T(1, 56.0), T(1, 57.0), .36)])], # caminhando / sorrindo
     24: [(None, "A", [(9.0, 9.9, .45), (0.4, 1.8, .45)])],                 # o noivo bonito, trabalhador
     25: [(None, "A", [(T(1, 15.6), T(1, 17.0), .5), (28.0, 29.8, .55)])],  # nao combinava / o sonho de escrever
-    30: [(None, "A", [(T(1, 52.0), T(1, 53.7), .55), (T(2, 11.8), T(2, 12.9), .5)])],  # alivio: Sophie e Charlie / sorriso
+    30: [(None, "A", [(T(1, 52.0), T(1, 53.1), .55), (T(2, 11.8), T(2, 12.6), .5)])],  # alivio: Sophie e Charlie / sorriso
     32: [(None, "A", [(T(1, 45.6), T(1, 47.2), .55)])],                    # a mulher da carta: Lorenzo
     33: [(None, "A", [(T(1, 49.6), T(1, 51.0), .5)])],                     # 50 anos depois
 }
@@ -150,23 +150,29 @@ with open(f"{D}/parts3/list.txt", "w") as lst:
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", f"{D}/raw/raw.mov", "-t", f"{b-a:.3f}", "-r", str(FPS),
                             "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-threads", "2", "-c:a", "pcm_s16le", "-ar", "48000", fn], check=True)
         lst.write(f"file 'p{i:03d}.mov'\n")
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{D}/parts3/list.txt", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", f"{D}/talk3.mp4"], check=True)
+if not os.environ.get("PRANCHA_ONLY"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{D}/parts3/list.txt", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", f"{D}/talk3.mp4"], check=True)
 
-cap = cv2.VideoCapture(f"{D}/talk3.mp4")
-enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                        "-i", f"{D}/talk3.mp4", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-threads", "3",
-                        "-pix_fmt", "yuv420p", "-c:a", "copy", "-t", str(min(LIMIT, TOTAL)), "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
-n = si = 0; boards = {}
-while True:
-    ok, f = cap.read()
-    if not ok or n >= LIMIT * FPS: break
-    tt = n / FPS
-    while si + 1 < len(shots) and tt >= shots[si + 1]["t"]: si += 1
-    sh = shots[si]; p = min(1, max(0, (tt - sh["t"]) / max(0.01, sh["end"] - sh["t"])))
-    out = frame_B(f, sh, p) if sh["plane"] == "B" else frame_A(f, sh, tt, n)
-    if n == int((sh["t"] + sh["end"]) / 2 * FPS): boards[si] = cv2.resize(out, (270, 480))
-    enc.stdin.write(out.tobytes()); n += 1
-enc.stdin.close(); enc.wait()
+if os.environ.get("PRANCHA_ONLY"):
+    boards = {}; vc = cv2.VideoCapture(OUT)
+    for si, sh in enumerate(shots):
+        vc.set(1, int((sh["t"] + sh["end"]) / 2 * FPS)); ok, fr = vc.read()
+        if ok: boards[si] = cv2.resize(fr, (270, 480))
+else:
+  cap = cv2.VideoCapture(f"{D}/talk3.mp4")
+  enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-i", f"{D}/talk3.mp4", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-threads", "3",
+                          "-pix_fmt", "yuv420p", "-c:a", "copy", "-t", str(min(LIMIT, TOTAL)), "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
+  n = si = 0; boards = {}
+  while True:
+      ok, f = cap.read()
+      if not ok or n >= min(LIMIT, TOTAL) * FPS - 1: break
+      tt = n / FPS
+      while si + 1 < len(shots) and tt >= shots[si + 1]["t"]: si += 1
+      sh = shots[si]; p = min(1, max(0, (tt - sh["t"]) / max(0.01, sh["end"] - sh["t"])))
+      out = frame_B(f, sh, p) if sh["plane"] == "B" else frame_A(f, sh, tt, n)
+      if n == int((sh["t"] + sh["end"]) / 2 * FPS): boards[si] = cv2.resize(out, (270, 480))
+      enc.stdin.write(out.tobytes()); n += 1
+  enc.stdin.close(); enc.wait()
 
 # ---------- prancha
 from PIL import Image, ImageDraw, ImageFont
