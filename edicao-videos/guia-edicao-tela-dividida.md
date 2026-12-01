@@ -123,3 +123,25 @@ Vídeo vertical 1080 × 1920. Medir em cada take, não "no olho": detectar o ros
 - **Sem vai e volta quando ela está sozinha.** Trocar de tamanho a cada frase (1,20 e 1,27) ficou estranho, com repique. Agora, quando ela fica sozinha por várias frases seguidas, o enquadramento é um só, com um zoom lento e contínuo (no máximo 5%), sem reiniciar a cada frase.
 - **Tela dividida em camadas, como no CapCut, e não em degradê.** O degradê ficou feio. Agora são três camadas: (1) o vídeo dela inteiro, (2) a imagem do filme na metade de cima, com borda reta, e (3) a Elisandra recortada do fundo (MODNet, suavizado entre quadros), por cima de tudo. O topo da cabeça fica na frente da imagem, com efeito 3D. Olhos em 60% da altura.
 - Script: `render_cartas_para_julieta_v2.py` (argumentos: pasta, saída, modelo modnet.onnx, segundos a renderizar).
+
+## 10. Padrão fixo de todos os posts (da edição aprovada de Comer, Rezar, Amar, feita pelo Diego no CapCut)
+
+Analisada em 01/12/2026 (vídeo de 2min30). Este é o formato que se repete em todo post: o cenário repetitivo é o que deixa a pessoa confortável e viciada no formato.
+
+### Música (o Diego coloca; eu só deixo os cortes prontos para ela)
+| Trecho do roteiro | Música | O que medi no áudio |
+|---|---|---|
+| Gancho + bloqueio (0–16 s) | Tensa, mais contida | Grave baixo |
+| A partir do storytelling (16 s) | A tensa cresce | O grave sobe com um flash branco |
+| Até o fim do ahá (~2:00) | Tensa no auge | O grave chega ao pico no fim do ahá ("acabam perdendo a chance de viver um grande amor") |
+| Respiro (~2:03–2:05) | Silêncio ou queda | O grave cai cerca de 20 dB, com um flash branco |
+| Alívio → frase de impacto → CTA (últimos ~25 s) | Leve, tom maior | Menos grave, acordes maiores |
+
+**Regra para os meus cortes:** deixar um respiro de ~0,8 s antes do alívio (ex.: "Só que dessa vez…", "A Sophie só reconheceu…"), para a troca de música caber ali. A troca é sempre no alívio, nunca antes do ahá.
+
+### Imagem
+- **Tela dividida:** o filme ocupa do topo até 51% da altura (borda reta), com **trechos em movimento** do filme cortados a cada 1–2 s. A Elisandra aparece maior (cerca de 1,14×), com os olhos em ~68% da altura, e o cabelo dela entra um pouco no filme (recorte em camada).
+- **Ela sozinha:** bem perto, com os olhos em ~28% da altura e o queixo em ~50%. No final (alívio, frase de impacto e CTA), mais perto ainda: olhos em ~33%, rosto maior.
+- **Distribuição:** tela dividida em quase toda a história (gancho, storytelling, cada pilar); ela sozinha na identificação, na autoridade ("eu percebi…"), na frase de análise de cada pilar, no ahá e no final.
+- **Flash branco** nas viradas para ela sozinha e na troca de música; **preto e branco** na identificação e nas frases de dor. Ficam com o Diego, a não ser que ele peça.
+- Legendas: no filme, pequenas, no rodapé da imagem; nela sozinha, grandes, centralizadas abaixo do queixo, com palavras-chave em MAIÚSCULAS. Ficam com o Diego.

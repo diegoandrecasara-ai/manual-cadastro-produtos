@@ -1,0 +1,200 @@
+"""Cartas para Julieta v3: trailer clips on top (layered split screen), close continuous framing alone,
+framing measured from Diego's approved Comer Rezar Amar edit, breath kept before the alivio (music change point)."""
+import json, subprocess, sys, os, statistics as st
+import cv2, numpy as np, onnxruntime as ort
+
+D, OUT, MODNET = sys.argv[1], sys.argv[2], sys.argv[3]
+LIMIT = float(sys.argv[4]) if len(sys.argv) > 4 else 1e9
+TRAILER = f"{D}/trailer/trailer.mp4"
+W, H, FPS = 1080, 1920, 30
+segs = json.load(open(f"{D}/raw/transcript.json"))
+faces = json.load(open(f"{D}/raw/faces.json"))
+
+# ---------- plan: segment -> list of (word_time_or_None, plane, clips) ; clips = [(t0, t1, cx_fraction)] in trailer time
+T = lambda m, s: m * 60 + s
+plan = {
+    0: [(None, "A", [(0.0, 1.8, .42)])],                                   # noiva: Sophie e Victor na cozinha
+    1: [(None, "A", [(10.0, 11.2, .55)]), (5.6, "B", None)],               # Cartas para Julieta -> ela
+    2: [(None, "A", [(4.0, 6.8, .5), (9.0, 9.9, .45)])],                    # Verona + Victor
+    3: [(None, "A", [(T(1, 19.0), T(1, 20.6), .3), (T(1, 21.0), T(1, 22.6), .66)])],  # ele no telefone / ela sozinha no telefone
+    8: [(None, "A", [(17.6, 19.0, .42), (20.0, 21.8, .5), (23.0, 25.5, .45)])],       # a carta no muro
+    9: [(None, "A", [(26.0, 27.6, .5), (T(1, 43.5), T(1, 45.0), .45)])],               # a carta / Claire
+    10: [(None, "A", [(59.6, 60.9, .5), (61.0, 62.4, .5)]), (46.96, "A", [(41.0, 42.6, .56)])],  # a busca / Charlie
+    11: [(None, "A", [(T(1, 35.0), T(1, 36.6), .72)])],                    # Sophie e Charlie a noite
+    12: [(None, "A", [(T(1, 41.6), T(1, 43.0), .45), (T(2, 4.0), T(2, 5.9), .5)])],    # ela no carro
+    13: [(None, "A", [(T(1, 52.0), T(1, 53.7), .55), (T(1, 56.0), T(1, 57.0), .36)])], # caminhando / sorrindo
+    24: [(None, "A", [(9.0, 9.9, .45), (0.4, 1.8, .45)])],                 # o noivo bonito, trabalhador
+    25: [(None, "A", [(T(1, 15.6), T(1, 17.0), .5), (28.0, 29.8, .55)])],  # nao combinava / o sonho de escrever
+    30: [(None, "A", [(T(1, 52.0), T(1, 53.7), .55), (T(2, 11.8), T(2, 12.9), .5)])],  # alivio: Sophie e Charlie / sorriso
+    32: [(None, "A", [(T(1, 45.6), T(1, 47.2), .55)])],                    # a mulher da carta: Lorenzo
+    33: [(None, "A", [(T(1, 49.6), T(1, 51.0), .5)])],                     # 50 anos depois
+}
+ALIVIO = 30           # music changes from tense to light here (Diego's pattern)
+
+# ---------- keep intervals (raw time); keep a breath before the alivio for the music change
+PRE, POST = 0.12, 0.22
+iv = []
+for i, s in enumerate(segs):
+    a, b = max(0, s["s"] - PRE), s["e"] + POST
+    if i == ALIVIO - 1: b = min(segs[ALIVIO]["s"] - 0.05, s["e"] + 0.9)
+    if iv and a <= iv[-1][1]: iv[-1][1] = max(iv[-1][1], b)
+    else: iv.append([a, b])
+outstart, t = [], 0
+for a, b in iv: outstart.append(t); t += b - a
+TOTAL = t
+def r2o(r):
+    for (a, b), o in zip(iv, outstart):
+        if a <= r <= b: return o + r - a
+        if r < a: return o
+    return TOTAL
+def o2r(o):
+    for (a, b), os_ in zip(iv, outstart):
+        if o < os_ + (b - a): return a + max(0, o - os_)
+    return iv[-1][1]
+
+# ---------- shots
+ev = []
+for i, s in enumerate(segs):
+    for item in plan.get(i, [(None, "B", None)]):
+        tt = s["s"] if item[0] is None else item[0]
+        ev.append({"t": r2o(max(0, tt - 0.05)), "plane": item[1], "clips": item[2], "seg": i})
+shots = []
+for e in ev:
+    if shots and e["plane"] == "B" and shots[-1]["plane"] == "B" and (e["seg"] != ALIVIO):
+        continue                                   # consecutive phrases alone = one continuous shot
+    shots.append(e)
+shots[0]["t"] = 0
+for sh, prev in zip(shots[1:], shots):
+    if sh["plane"] != prev["plane"]: sh["t"] += 0.2   # L-cut
+for a, b in zip(shots, shots[1:] + [{"t": TOTAL}]): a["end"] = b["t"]
+alivio_t = r2o(segs[ALIVIO]["s"])
+
+def face_for(t0, t1):
+    r0, r1 = o2r(t0), o2r(t1)
+    fs = [f for f in faces if r0 - 0.5 <= f[0] <= r1 + 0.5 and 450 < f[2] < 800] or [f for f in faces if 450 < f[2] < 800]
+    top, bot, cx = st.median(f[2] for f in fs), st.median(f[3] for f in fs), st.median(f[1] for f in fs)
+    return cx, top + 0.40 * (bot - top)
+for sh in shots:
+    sh["cx"], sh["eye"] = face_for(sh["t"], sh["end"])
+    if sh["plane"] == "B":
+        late = sh["t"] >= alivio_t - 0.5
+        sh["s0"], sh["eyeline"] = (1.48, 0.33) if late else (1.35, 0.29)
+
+# ---------- trailer clips -> 1080x960 frame lists (cropped around cx, 30 fps)
+TOPH = 990
+os.makedirs(f"{D}/clips", exist_ok=True)
+_cache = {}
+def clip_frames(c):
+    key = c
+    if key in _cache: return _cache[key]
+    t0, t1, cx = c
+    fn = f"{D}/clips/c_{t0:.2f}_{t1:.2f}_{cx:.2f}.mp4"
+    if not os.path.exists(fn):
+        sc_w = int(round(1168 * TOPH / 476 / 2) * 2)
+        x = int(min(max(0, cx * sc_w - W / 2), sc_w - W))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", TRAILER, "-t", f"{t1-t0:.3f}",
+                        "-vf", f"fps={FPS},scale={sc_w}:{TOPH}:flags=lanczos,crop={W}:{TOPH}:{x}:0,unsharp=5:5:0.6",
+                        "-an", "-c:v", "libx264", "-crf", "14", "-preset", "veryfast", fn], check=True)
+    cap = cv2.VideoCapture(fn); fr = []
+    while True:
+        ok, f = cap.read()
+        if not ok: break
+        fr.append(f)
+    _cache.clear(); _cache[key] = fr          # keep only one clip in memory
+    return fr
+
+def film_at(sh, tt):
+    """frame of the film for output time tt inside shot sh; clips share the slot proportionally, slowed to >=0.65x, else hold."""
+    clips = sh["clips"]; dur = sh["end"] - sh["t"]
+    lens = [c[1] - c[0] for c in clips]; tot = sum(lens)
+    slots = [dur * l / tot for l in lens]
+    x = tt - sh["t"]
+    for c, l, sl in zip(clips, lens, slots):
+        if x < sl or c is clips[-1]:
+            rate = min(1.0, max(0.65, l / max(sl, 1e-3)))
+            fr = clip_frames(c)
+            return fr[min(len(fr) - 1, int(x * rate * FPS))]
+        x -= sl
+
+# ---------- matte
+SESS = ort.InferenceSession(MODNET, providers=["CPUExecutionProvider"])
+_prev = {"a": None, "n": -9}
+def matte(f, n):
+    x = cv2.resize(f, (512, 896))[:, :, ::-1].astype(np.float32) / 255
+    a = SESS.run(None, {"input": ((x - 0.5) / 0.5).transpose(2, 0, 1)[None]})[0][0, 0]
+    a = cv2.resize(a, (W, H))
+    if _prev["a"] is not None and _prev["n"] == n - 1: a = 0.6 * a + 0.4 * _prev["a"]
+    _prev["a"], _prev["n"] = a, n
+    return a
+
+WALL = [160, 164, 157]
+def frame_B(f, sh, p):
+    s = sh["s0"] * (1 + min(0.05, 0.0025 * (sh["end"] - sh["t"])) * p)
+    tx = min(0, max(W - W * s, W / 2 - sh["cx"] * s)); ty = min(0, max(H - H * s, sh["eyeline"] * H - sh["eye"] * s))
+    return cv2.warpAffine(f, np.float32([[s, 0, tx], [0, s, ty]]), (W, H), flags=cv2.INTER_LINEAR)
+
+def frame_A(f, sh, tt, n):
+    s = 1.14
+    M = np.float32([[s, 0, W / 2 - sh["cx"] * s], [0, s, 0.68 * H - sh["eye"] * s]])
+    her = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=WALL)
+    al = cv2.warpAffine(matte(f, n), M, (W, H))[:, :, None]
+    canvas = her.copy(); canvas[:TOPH] = film_at(sh, tt)
+    return (her * al + canvas * (1 - al)).astype(np.uint8)
+
+# ---------- talk track (reuse cut parts if intervals unchanged)
+os.makedirs(f"{D}/parts3", exist_ok=True)
+with open(f"{D}/parts3/list.txt", "w") as lst:
+    for i, (a, b) in enumerate(iv):
+        fn = f"{D}/parts3/p{i:03d}.mov"
+        if not os.path.exists(fn):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", f"{D}/raw/raw.mov", "-t", f"{b-a:.3f}", "-r", str(FPS),
+                            "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-threads", "2", "-c:a", "pcm_s16le", "-ar", "48000", fn], check=True)
+        lst.write(f"file 'p{i:03d}.mov'\n")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{D}/parts3/list.txt", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", f"{D}/talk3.mp4"], check=True)
+
+cap = cv2.VideoCapture(f"{D}/talk3.mp4")
+enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                        "-i", f"{D}/talk3.mp4", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-threads", "3",
+                        "-pix_fmt", "yuv420p", "-c:a", "copy", "-t", str(min(LIMIT, TOTAL)), "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
+n = si = 0; boards = {}
+while True:
+    ok, f = cap.read()
+    if not ok or n >= LIMIT * FPS: break
+    tt = n / FPS
+    while si + 1 < len(shots) and tt >= shots[si + 1]["t"]: si += 1
+    sh = shots[si]; p = min(1, max(0, (tt - sh["t"]) / max(0.01, sh["end"] - sh["t"])))
+    out = frame_B(f, sh, p) if sh["plane"] == "B" else frame_A(f, sh, tt, n)
+    if n == int((sh["t"] + sh["end"]) / 2 * FPS): boards[si] = cv2.resize(out, (270, 480))
+    enc.stdin.write(out.tobytes()); n += 1
+enc.stdin.close(); enc.wait()
+
+# ---------- prancha
+from PIL import Image, ImageDraw, ImageFont
+F1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
+F2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 13)
+def phrase_at(o):
+    r = o2r(o)
+    for s in segs:
+        if s["s"] - 0.3 <= r <= s["e"] + 0.3: return s["t"].strip()
+    return ""
+tiles = []
+for si, b in sorted(boards.items()):
+    sh = shots[si]
+    tile = np.full((600, 270, 3), 255, np.uint8); tile[:480] = b
+    im = Image.fromarray(tile[:, :, ::-1]); d = ImageDraw.Draw(im)
+    m, sec = divmod(sh["t"], 60)
+    lab = "TELA DIVIDIDA" if sh["plane"] == "A" else "ELA SOZINHA"
+    mus = "  ♪ leve" if sh["t"] >= alivio_t - 0.5 else "  ♪ tensa"
+    d.text((6, 486), f"{int(m)}:{sec:04.1f} {lab}{mus}", font=F1, fill=(170, 0, 0))
+    line, y = "", 508
+    for w_ in phrase_at(sh["t"] + 0.3).split():
+        if d.textlength(line + w_, font=F2) > 256: d.text((6, y), line, font=F2, fill=(40, 40, 40)); y += 16; line = ""
+        line += w_ + " "
+    d.text((6, y), line, font=F2, fill=(40, 40, 40))
+    tiles.append(np.array(im)[:, :, ::-1].copy())
+cols = 8
+while len(tiles) % cols: tiles.append(np.full((600, 270, 3), 255, np.uint8))
+cv2.imwrite(OUT.replace(".mp4", "_prancha.jpg"), np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)]), [cv2.IMWRITE_JPEG_QUALITY, 85])
+m, sec = divmod(alivio_t, 60)
+print("total", round(TOTAL, 2), "shots", len(shots), "alivio (troca de musica) em", f"{int(m)}:{sec:04.1f}",
+      "split share", round(sum(s["end"] - s["t"] for s in shots if s["plane"] == "A") / TOTAL, 2))
