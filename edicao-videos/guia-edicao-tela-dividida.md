@@ -145,3 +145,18 @@ Analisada em 01/12/2026 (vídeo de 2min30). Este é o formato que se repete em t
 - **Distribuição:** tela dividida em quase toda a história (gancho, storytelling, cada pilar); ela sozinha na identificação, na autoridade ("eu percebi…"), na frase de análise de cada pilar, no ahá e no final.
 - **Flash branco** nas viradas para ela sozinha e na troca de música; **preto e branco** na identificação e nas frases de dor. Ficam com o Diego, a não ser que ele peça.
 - Legendas: no filme, pequenas, no rodapé da imagem; nela sozinha, grandes, centralizadas abaixo do queixo, com palavras-chave em MAIÚSCULAS. Ficam com o Diego.
+
+## 11. Cenas do trailer: checagem obrigatória (v4, 01/12/2026)
+
+Problemas apontados pelo Diego na v3, com a causa de cada um:
+- **Topo preto no começo:** o trecho do trailer emendava, no fim, o quadro de outra cena.
+- **Logo da Summit em Verona:** a gravação de tela tem taxa de quadros variável, então o tempo que eu lia não batia com o tempo do corte. Solução: converter o trailer para 30 fps fixo (`trailer_cfr.mp4`) antes de mapear e cortar.
+- **Tela dividida de menos de 2 s seguida de corte para ela sozinha:** ficou desarmônico. A frase do bloqueio fica inteira com ela sozinha.
+- **Cena que não combina com a frase** ("ele só falava de trabalho"): agora entra o noivo ao telefone, trabalhando.
+
+Regras daqui em diante:
+1. Mapear as cenas do trailer (corte + luminância) e só usar faixas limpas, sem preto, clarão, logo ou cartão de título.
+2. Conferir cada trecho escolhido numa folha com início, meio e fim, com a área do recorte marcada.
+3. A soma dos trechos precisa cobrir a fala (no máximo 25% de câmera lenta); imagem congelada só até ~0,2 s.
+4. Depois do render, checar automaticamente o topo de todos os quadros (escuro ou claro demais).
+5. Cada cena precisa ilustrar a frase: quem aparece e o que faz combinam com o que ela diz.

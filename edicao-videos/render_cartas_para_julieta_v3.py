@@ -5,29 +5,28 @@ import cv2, numpy as np, onnxruntime as ort
 
 D, OUT, MODNET = sys.argv[1], sys.argv[2], sys.argv[3]
 LIMIT = float(sys.argv[4]) if len(sys.argv) > 4 else 1e9
-TRAILER = f"{D}/trailer/trailer.mp4"
+TRAILER = f"{D}/trailer/trailer_cfr.mp4"
 W, H, FPS = 1080, 1920, 30
 segs = json.load(open(f"{D}/raw/transcript.json"))
 faces = json.load(open(f"{D}/raw/faces.json"))
 
 # ---------- plan: segment -> list of (word_time_or_None, plane, clips) ; clips = [(t0, t1, cx_fraction)] in trailer time
 T = lambda m, s: m * 60 + s
-plan = {
-    0: [(None, "A", [(0.0, 1.8, .42)])],                                   # noiva: Sophie e Victor na cozinha
-    1: [(None, "A", [(10.0, 11.2, .55)]), (5.6, "B", None)],               # Cartas para Julieta -> ela
-    2: [(None, "A", [(4.0, 6.8, .5), (9.0, 9.9, .45)])],                    # Verona + Victor
-    3: [(None, "A", [(T(1, 19.0), T(1, 20.6), .3), (T(1, 21.0), T(1, 22.6), .66)])],  # ele no telefone / ela sozinha no telefone
-    8: [(None, "A", [(17.6, 19.0, .42), (20.0, 21.8, .5), (23.0, 25.5, .45)])],       # a carta no muro
-    9: [(None, "A", [(26.0, 27.6, .5), (T(1, 43.5), T(1, 45.0), .45)])],               # a carta / Claire
-    10: [(None, "A", [(59.6, 60.9, .5), (61.0, 62.4, .5)]), (46.96, "A", [(41.0, 42.6, .56)])],  # a busca / Charlie
-    11: [(None, "A", [(T(1, 35.0), T(1, 36.6), .72)])],                    # Sophie e Charlie a noite
-    12: [(None, "A", [(T(1, 14.0), T(1, 15.0), .45), (T(2, 4.0), T(2, 5.9), .5)])],    # ela no carro
-    13: [(None, "A", [(T(1, 52.0), T(1, 53.1), .55), (T(1, 56.0), T(1, 57.0), .36)])], # caminhando / sorrindo
-    24: [(None, "A", [(9.0, 9.9, .45), (0.4, 1.8, .45)])],                 # o noivo bonito, trabalhador
-    25: [(None, "A", [(T(1, 15.6), T(1, 17.0), .5), (28.0, 29.8, .55)])],  # nao combinava / o sonho de escrever
-    30: [(None, "A", [(T(1, 52.0), T(1, 53.1), .55), (T(2, 11.8), T(2, 12.6), .5)])],  # alivio: Sophie e Charlie / sorriso
-    32: [(None, "A", [(T(1, 45.6), T(1, 47.2), .55)])],                    # a mulher da carta: Lorenzo
-    33: [(None, "A", [(T(1, 49.6), T(1, 51.0), .5)])],                     # 50 anos depois
+plan = {  # trailer_cfr.mp4 times (30 fps); each range checked frame by frame: no black, logo, title card or fade
+    0: [(None, "A", [(75.95, 76.7, .5), (30.35, 31.8, .55), (18.75, 19.55, .42)])],          # noiva, se sentindo sozinha
+    2: [(None, "A", [(4.25, 4.95, .5), (5.9, 6.3, .5), (6.5, 7.15, .5), (8.05, 9.0, .5), (79.4, 81.05, .3)])],  # Verona ... ele so falava de trabalho
+    3: [(None, "A", [(81.28, 82.72, .62), (28.3, 30.1, .58), (36.85, 38.0, .45)])],          # escutava sem ouvir
+    8: [(None, "A", [(17.4, 18.55, .4), (19.85, 21.4, .5), (22.6, 24.6, .45)])],              # encontrou a carta
+    9: [(None, "A", [(26.38, 27.5, .5), (104.45, 105.15, .45), (67.85, 68.55, .5), (70.55, 71.05, .5)])],  # a mulher que fugiu do amor
+    10: [(None, "A", [(58.95, 60.65, .5), (60.85, 61.45, .5)]), (46.96, "A", [(41.05, 42.4, .45)])],  # a busca / Charlie
+    11: [(None, "A", [(42.65, 43.8, .45), (44.0, 44.75, .5), (94.1, 94.75, .62), (48.65, 50.0, .6)])],  # com ele, algo novo
+    12: [(None, "A", [(101.65, 102.38, .45), (102.55, 102.95, .32), (45.7, 46.5, .42), (123.43, 124.2, .4), (121.4, 122.25, .5), (99.95, 100.6, .5)])],
+    13: [(None, "A", [(112.0, 113.3, .5), (71.95, 73.5, .4), (73.55, 75.1, .5)])],           # sonhos / se sentia vista
+    24: [(None, "A", [(9.2, 10.0, .62), (0.22, 1.65, .45), (10.2, 10.8, .5)])],              # o noivo
+    25: [(None, "A", [(88.9, 90.5, .5), (61.62, 62.6, .5), (63.8, 64.6, .5)])],                                # a vida que ela queria
+    30: [(None, "A", [(119.0, 119.45, .48), (84.92, 85.6, .5), (50.22, 51.18, .5), (119.5, 120.1, .5), (112.0, 112.9, .5), (129.55, 130.8, .72)])],  # alivio
+    32: [(None, "A", [(107.4, 108.55, .42)])],                                               # a mulher da carta
+    33: [(None, "A", [(106.4, 107.2, .45), (109.8, 110.9, .5), (126.0, 126.8, .45)])],      # 50 anos depois
 }
 ALIVIO = 30           # music changes from tense to light here (Diego's pattern)
 
@@ -90,7 +89,7 @@ def clip_frames(c):
     t0, t1, cx = c
     fn = f"{D}/clips/c_{t0:.2f}_{t1:.2f}_{cx:.2f}.mp4"
     if not os.path.exists(fn):
-        sc_w = int(round(1168 * TOPH / 476 / 2) * 2)
+        sc_w = int(round(1168 * TOPH / 476 / 2) * 2)  # trailer_cfr keeps 1168x476
         x = int(min(max(0, cx * sc_w - W / 2), sc_w - W))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", TRAILER, "-t", f"{t1-t0:.3f}",
                         "-vf", f"fps={FPS},scale={sc_w}:{TOPH}:flags=lanczos,crop={W}:{TOPH}:{x}:0,unsharp=5:5:0.6",
@@ -111,11 +110,21 @@ def film_at(sh, tt):
     x = tt - sh["t"]
     for c, l, sl in zip(clips, lens, slots):
         if x < sl or c is clips[-1]:
-            rate = min(1.0, max(0.65, l / max(sl, 1e-3)))
+            rate = min(1.0, max(0.75, l / max(sl, 1e-3)))
             fr = clip_frames(c)
             return fr[min(len(fr) - 1, int(x * rate * FPS))]
         x -= sl
 
+if os.environ.get("CHECK_ONLY"):
+    for sh in shots:
+        if sh["plane"] != "A": continue
+        dur = sh["end"] - sh["t"]; tot = sum(c[1] - c[0] for c in sh["clips"])
+        print(f"{sh['t']:6.1f}s dur {dur:4.1f}  clips {tot:4.1f}  hold {max(0, dur - tot / 0.75):3.1f}s")
+        for c in sh["clips"]:
+            fr = clip_frames(c); lum = [f.mean() for f in fr]
+            bad = [i for i, l in enumerate(lum) if l < 25 or l > 215]
+            if bad: print("   PROBLEMA", c, "quadros", bad[:5], "lum", [round(lum[i]) for i in bad[:5]])
+    sys.exit()
 # ---------- matte
 SESS = ort.InferenceSession(MODNET, providers=["CPUExecutionProvider"])
 _prev = {"a": None, "n": -9}
