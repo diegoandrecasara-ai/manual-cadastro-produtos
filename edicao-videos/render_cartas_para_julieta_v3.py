@@ -13,7 +13,7 @@ faces = json.load(open(f"{D}/raw/faces.json"))
 # ---------- plan: segment -> list of (word_time_or_None, plane, clips) ; clips = [(t0, t1, cx_fraction)] in trailer time
 T = lambda m, s: m * 60 + s
 plan = {  # trailer_cfr.mp4 times (30 fps); each range checked frame by frame: no black, logo, title card or fade
-    0: [(None, "A", [(75.95, 76.7, .5), (30.35, 31.8, .55), (18.75, 19.55, .42)])],          # noiva, se sentindo sozinha
+    0: [(None, "A", [(0.22, 0.8, .45), (30.35, 31.8, .55), (18.75, 19.55, .42)])],          # noiva, se sentindo sozinha
     2: [(None, "A", [(4.25, 4.95, .5), (5.9, 6.3, .5), (6.5, 7.15, .5), (8.05, 9.0, .5), (79.4, 81.05, .3)])],  # Verona ... ele so falava de trabalho
     3: [(None, "A", [(81.28, 82.72, .62), (28.3, 30.1, .58), (36.85, 38.0, .45)])],          # escutava sem ouvir
     8: [(None, "A", [(17.4, 18.55, .4), (19.85, 21.4, .5), (22.6, 24.6, .45)])],              # encontrou a carta
@@ -22,7 +22,7 @@ plan = {  # trailer_cfr.mp4 times (30 fps); each range checked frame by frame: n
     11: [(None, "A", [(42.65, 43.8, .45), (44.0, 44.75, .5), (94.1, 94.75, .62), (48.65, 50.0, .6)])],  # com ele, algo novo
     12: [(None, "A", [(101.65, 102.38, .45), (102.55, 102.95, .32), (45.7, 46.5, .42), (123.43, 124.2, .4), (121.4, 122.25, .5), (99.95, 100.6, .5)])],
     13: [(None, "A", [(112.0, 113.3, .5), (71.95, 73.5, .4), (73.55, 75.1, .5)])],           # sonhos / se sentia vista
-    24: [(None, "A", [(9.2, 10.0, .62), (0.22, 0.8, .45), (75.95, 76.7, .5), (10.2, 10.8, .5)])],              # o noivo
+    24: [(None, "A", [(9.2, 10.0, .62), (0.22, 0.8, .45), (79.6, 80.5, .3), (10.2, 10.8, .5)])],              # o noivo
     25: [(None, "A", [(0.85, 1.65, .32), (11.0, 11.7, .5), (11.85, 12.25, .45), (12.4, 13.4, .5), (28.3, 29.3, .58)])],  # a vida do noivo: na cozinha dele, sozinha em Verona                                # a vida que ela queria
     30: [(None, "A", [(84.92, 85.6, .5), (50.22, 51.18, .5), (116.55, 117.0, .5), (119.5, 120.1, .5), (112.0, 112.9, .5), (129.55, 130.8, .72)])],  # alivio
     32: [(None, "A", [(107.4, 108.55, .42)])],                                               # a mulher da carta
@@ -39,6 +39,13 @@ for i, s in enumerate(segs):
     if i == len(segs) - 1: b = s["e"] + 0.9          # let the last word finish
     if iv and a <= iv[-1][1]: iv[-1][1] = max(iv[-1][1], b)
     else: iv.append([a, b])
+INNER_CUTS = [(149.95, 150.3)]   # silence after "terapeuta ha mais de 8 anos" (Diego, v6)
+for c0, c1 in INNER_CUTS:
+    out_iv = []
+    for a, b in iv:
+        if a < c0 and c1 < b: out_iv += [[a, c0], [c1, b]]
+        else: out_iv.append([a, b])
+    iv = out_iv
 iv = [[round(a * FPS) / FPS, round(b * FPS) / FPS] for a, b in iv]   # whole frames: audio and video same length
 outstart, t = [], 0
 for a, b in iv: outstart.append(t); t += b - a
@@ -141,7 +148,7 @@ def matte(f, n):
     return a
 
 WALL = [160, 164, 157]
-FEATHER_PX = int(os.environ.get("FEATHER_PX", 320))
+FEATHER_PX = int(os.environ.get("FEATHER_PX", 240))
 _f = np.ones(TOPH, np.float32)
 _x = np.linspace(0, 1, FEATHER_PX); _f[TOPH - FEATHER_PX:] = 1 - _x * _x * (3 - 2 * _x)   # smoothstep fade over the last FEATHER_PX rows
 FEATHER = _f[:, None, None]
