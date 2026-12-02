@@ -63,6 +63,7 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
 **A cena tem que ilustrar a frase**: quem aparece e o que faz. Exemplos que o Diego corrigiu:
 - "Ele só falava de trabalho" → o noivo ao telefone, trabalhando.
 - "Não combinava com a vida que ela queria viver" → a Sophie na cozinha do restaurante dele e sozinha andando por Verona. **Não** usar figurantes ou idosos que nada têm a ver com a fala.
+- **Confirmar quem é cada personagem antes de usar a cena.** Falar do noivo e mostrar o par romântico (Charlie, na festa) é erro. Fazer uma lista de personagens do trailer, com rosto e trechos, antes de escolher.
 
 ## 5. Enquadramento e camadas (medidas da edição do Diego)
 
@@ -71,12 +72,13 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
   1. O vídeo dela inteiro (escala 1,14, olhos em 68% da altura).
   2. O filme no topo, até 990 px (51% da altura), cortado a partir de 1168×476 → 2427×990, centrado no personagem.
   3. Ela **recortada do fundo** (MODNet onnx `Xenova/modnet` no HF, entrada 512×896, matte suavizado 0,6/0,4 entre quadros) por cima de tudo. O topo da cabeça entra um pouco no filme.
-- **Degradê na junção, em toda tela dividida:** os últimos **320 px** do filme somem em smoothstep sobre a camada dela, até atrás da cabeça. Assim não fica linha de divisão visível atrás da cabeça. Com 80 px (v6 preliminar), o Diego ainda via a linha. Na v1 o degradê ia para uma cor de parede chapada e sem ela recortada na frente, e ficou feio. O que funciona é filme → camada real dela (a parede de verdade) + ela recortada por cima.
+- **Degradê na junção, em toda tela dividida:** os últimos **240 px** do filme somem em smoothstep sobre a camada dela, até atrás da cabeça. Assim não fica linha de divisão visível atrás da cabeça. Com 80 px o Diego ainda via a linha; com 320 px o degradê tapava o efeito de ela estar na frente da tela. **240 px** (v7) é o ponto aprovado. Na v1 o degradê ia para uma cor de parede chapada e sem ela recortada na frente, e ficou feio. O que funciona é filme → camada real dela (a parede de verdade) + ela recortada por cima.
 - Cenas do filme em movimento, de 0,4 a 2 s cada; câmera lenta no máximo até 0,7×; nada congelado no fim.
 
 ## 6. Cortes e sincronismo (o que mais deu problema)
 
 - Cada frase mantém 0,12 s antes e 0,22 s depois; frases que se encostam viram um trecho só.
+- **Pausas dentro da frase:** procurar silêncios pela energia do áudio (janelas de 50 ms), não só pelos tempos do Whisper, que esconde as pausas esticando as palavras. Cortar silêncios de ~0,3 s ou mais dentro da frase (na v6 sobrou um depois de "terapeuta há mais de 8 anos").
 - **Respiro de ~0,9 s antes do alívio** para a troca de música do Diego.
 - Depois da última palavra do CTA, ~0,9 s, limitado ao fim da gravação. Na v4, "…de outro jeito" ficou cortado.
 - **Trechos em quadros inteiros:** início e fim arredondados para 1/30 s; a imagem é cortada por número de quadro (`trim=start_frame/end_frame`) e o áudio exatamente do mesmo tamanho (`atrim` + `apad=whole_dur`). Na v4, os milésimos a mais em cada uma das 29 emendas somaram 0,4 s de atraso da voz a partir de ~1:18 (o Diego viu como "legenda atrasada").
@@ -103,7 +105,7 @@ Medido na edição do Diego (grave de 30–150 Hz e tom):
 - [ ] Sincronismo medido = 0; duração do áudio = duração da imagem; a última palavra inteira.
 - [ ] Cada troca de tela é um corte só.
 - [ ] Olhos na mesma linha em todos os planos do mesmo tipo; queixo e pescoço visíveis.
-- [ ] Degradê de 320 px na junção, em toda tela dividida, sem linha visível atrás da cabeça.
+- [ ] Degradê de 240 px na junção, em toda tela dividida, sem linha visível atrás da cabeça.
 - [ ] Respiro antes do alívio.
 - [ ] Prancha e prévia entregues; lembrete de voltar os arquivos do Drive para Restrito.
 - [ ] Guia atualizado com o que mudou.
