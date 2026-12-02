@@ -178,5 +178,5 @@ Regras:
 ## 13. v6 (02/12/2026): cenas do noivo e pena
 
 - **1:31–1:40** ("…não combinava com a vida que ela queria viver"): saíram Siena e os senhores, que não tinham a ver com a fala. Entraram a Sophie na cozinha do restaurante do noivo e a Sophie sozinha andando por Verona, ou seja, vivendo a vida dele.
-- **Pena de 80 px** (smoothstep) na borda de baixo do filme, como a "pena" da máscara horizontal do CapCut: a junção fica suave sem mudar a cor.
+- **Degradê de 320 px** (smoothstep) na borda de baixo do filme, em toda tela dividida. A primeira tentativa, com 80 px, ainda deixava a linha visível atrás da cabeça, e o Diego pediu um degradê de verdade.
 - A habilidade completa ficou registrada em `.claude/skills/edicao-reels-elisandra/SKILL.md`.

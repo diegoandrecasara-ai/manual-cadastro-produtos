@@ -71,7 +71,7 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
   1. O vídeo dela inteiro (escala 1,14, olhos em 68% da altura).
   2. O filme no topo, até 990 px (51% da altura), cortado a partir de 1168×476 → 2427×990, centrado no personagem.
   3. Ela **recortada do fundo** (MODNet onnx `Xenova/modnet` no HF, entrada 512×896, matte suavizado 0,6/0,4 entre quadros) por cima de tudo. O topo da cabeça entra um pouco no filme.
-- **Pena** entre o filme e ela: os últimos **80 px** do filme somem em smoothstep sobre a camada dela. O Diego pediu um degradê sutil na junção, que não quebre a cor. O degradê grande de 300 px para a cor da parede, usado na v1, ficou feio.
+- **Degradê na junção, em toda tela dividida:** os últimos **320 px** do filme somem em smoothstep sobre a camada dela, até atrás da cabeça. Assim não fica linha de divisão visível atrás da cabeça. Com 80 px (v6 preliminar), o Diego ainda via a linha. Na v1 o degradê ia para uma cor de parede chapada e sem ela recortada na frente, e ficou feio. O que funciona é filme → camada real dela (a parede de verdade) + ela recortada por cima.
 - Cenas do filme em movimento, de 0,4 a 2 s cada; câmera lenta no máximo até 0,7×; nada congelado no fim.
 
 ## 6. Cortes e sincronismo (o que mais deu problema)
@@ -103,7 +103,7 @@ Medido na edição do Diego (grave de 30–150 Hz e tom):
 - [ ] Sincronismo medido = 0; duração do áudio = duração da imagem; a última palavra inteira.
 - [ ] Cada troca de tela é um corte só.
 - [ ] Olhos na mesma linha em todos os planos do mesmo tipo; queixo e pescoço visíveis.
-- [ ] Pena de 80 px na tela dividida.
+- [ ] Degradê de 320 px na junção, em toda tela dividida, sem linha visível atrás da cabeça.
 - [ ] Respiro antes do alívio.
 - [ ] Prancha e prévia entregues; lembrete de voltar os arquivos do Drive para Restrito.
 - [ ] Guia atualizado com o que mudou.
