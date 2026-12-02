@@ -24,7 +24,7 @@ plan = {  # trailer_cfr.mp4 times (30 fps); each range checked frame by frame: n
     13: [(None, "A", [(112.0, 113.3, .5), (71.95, 73.5, .4), (73.55, 75.1, .5)])],           # sonhos / se sentia vista
     24: [(None, "A", [(9.2, 10.0, .62), (0.22, 1.65, .45), (10.2, 10.8, .5)])],              # o noivo
     25: [(None, "A", [(88.9, 90.5, .5), (61.62, 62.6, .5), (63.8, 64.6, .5)])],                                # a vida que ela queria
-    30: [(None, "A", [(119.0, 119.45, .48), (84.92, 85.6, .5), (50.22, 51.18, .5), (119.5, 120.1, .5), (112.0, 112.9, .5), (129.55, 130.8, .72)])],  # alivio
+    30: [(None, "A", [(84.92, 85.6, .5), (50.22, 51.18, .5), (116.55, 117.0, .5), (119.5, 120.1, .5), (112.0, 112.9, .5), (129.55, 130.8, .72)])],  # alivio
     32: [(None, "A", [(107.4, 108.55, .42)])],                                               # a mulher da carta
     33: [(None, "A", [(106.4, 107.2, .45), (109.8, 110.9, .5), (126.0, 126.8, .45)])],      # 50 anos depois
 }
@@ -36,8 +36,10 @@ iv = []
 for i, s in enumerate(segs):
     a, b = max(0, s["s"] - PRE), s["e"] + POST
     if i == ALIVIO - 1: b = min(segs[ALIVIO]["s"] - 0.05, s["e"] + 0.9)
+    if i == len(segs) - 1: b = s["e"] + 0.9          # let the last word finish
     if iv and a <= iv[-1][1]: iv[-1][1] = max(iv[-1][1], b)
     else: iv.append([a, b])
+iv = [[round(a * FPS) / FPS, round(b * FPS) / FPS] for a, b in iv]   # whole frames: audio and video same length
 outstart, t = [], 0
 for a, b in iv: outstart.append(t); t += b - a
 TOTAL = t
@@ -56,15 +58,17 @@ ev = []
 for i, s in enumerate(segs):
     for item in plan.get(i, [(None, "B", None)]):
         tt = s["s"] if item[0] is None else item[0]
-        ev.append({"t": r2o(max(0, tt - 0.05)), "plane": item[1], "clips": item[2], "seg": i})
+        ev.append({"t": round(r2o(max(0, tt - 0.1)) * FPS) / FPS, "plane": item[1], "clips": item[2], "seg": i})
 shots = []
 for e in ev:
     if shots and e["plane"] == "B" and shots[-1]["plane"] == "B" and (e["seg"] != ALIVIO):
         continue                                   # consecutive phrases alone = one continuous shot
     shots.append(e)
 shots[0]["t"] = 0
-for sh, prev in zip(shots[1:], shots):
-    if sh["plane"] != prev["plane"]: sh["t"] += 0.2   # L-cut
+# a layout change lands on the same frame as the nearby jump cut (removed pause), never a few frames apart
+for sh in shots[1:]:
+    near = [o for o in outstart if abs(o - sh["t"]) <= 0.35]
+    if near: sh["t"] = min(near, key=lambda o: abs(o - sh["t"]))
 for a, b in zip(shots, shots[1:] + [{"t": TOTAL}]): a["end"] = b["t"]
 alivio_t = r2o(segs[ALIVIO]["s"])
 
@@ -110,7 +114,7 @@ def film_at(sh, tt):
     x = tt - sh["t"]
     for c, l, sl in zip(clips, lens, slots):
         if x < sl or c is clips[-1]:
-            rate = min(1.0, max(0.75, l / max(sl, 1e-3)))
+            rate = min(1.0, max(0.7, l / max(sl, 1e-3)))
             fr = clip_frames(c)
             return fr[min(len(fr) - 1, int(x * rate * FPS))]
         x -= sl
@@ -151,15 +155,18 @@ def frame_A(f, sh, tt, n):
     return (her * al + canvas * (1 - al)).astype(np.uint8)
 
 # ---------- talk track (reuse cut parts if intervals unchanged)
-os.makedirs(f"{D}/parts3", exist_ok=True)
-with open(f"{D}/parts3/list.txt", "w") as lst:
+os.makedirs(f"{D}/parts4", exist_ok=True)
+with open(f"{D}/parts4/list.txt", "w") as lst:
     for i, (a, b) in enumerate(iv):
-        fn = f"{D}/parts3/p{i:03d}.mov"
+        fn = f"{D}/parts4/p{i:03d}.mov"; nfr = int(round((b - a) * FPS))
         if not os.path.exists(fn):
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", f"{D}/raw/raw.mov", "-t", f"{b-a:.3f}", "-r", str(FPS),
-                            "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-threads", "2", "-c:a", "pcm_s16le", "-ar", "48000", fn], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{D}/raw/raw_cfr.mov", "-filter_complex",
+                            f"[0:v]trim=start_frame={int(round(a * FPS))}:end_frame={int(round(a * FPS)) + nfr},setpts=PTS-STARTPTS[v];"
+                            f"[0:a]atrim=start={a:.6f}:end={a + nfr / FPS:.6f},asetpts=PTS-STARTPTS,apad=whole_dur={nfr / FPS:.6f}[a]",
+                            "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-threads", "2",
+                            "-c:a", "pcm_s16le", "-ar", "48000", fn], check=True)
         lst.write(f"file 'p{i:03d}.mov'\n")
-if not os.environ.get("PRANCHA_ONLY"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{D}/parts3/list.txt", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", f"{D}/talk3.mp4"], check=True)
+if not os.environ.get("PRANCHA_ONLY"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{D}/parts4/list.txt", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", f"{D}/talk4.mp4"], check=True)
 
 if os.environ.get("PRANCHA_ONLY"):
     boards = {}; vc = cv2.VideoCapture(OUT)
@@ -167,9 +174,9 @@ if os.environ.get("PRANCHA_ONLY"):
         vc.set(1, int((sh["t"] + sh["end"]) / 2 * FPS)); ok, fr = vc.read()
         if ok: boards[si] = cv2.resize(fr, (270, 480))
 else:
-  cap = cv2.VideoCapture(f"{D}/talk3.mp4")
+  cap = cv2.VideoCapture(f"{D}/talk4.mp4")
   enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-i", f"{D}/talk3.mp4", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-threads", "3",
+                          "-i", f"{D}/talk4.mp4", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-threads", "3",
                           "-pix_fmt", "yuv420p", "-c:a", "copy", "-t", str(min(LIMIT, TOTAL)), "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
   n = si = 0; boards = {}
   while True:

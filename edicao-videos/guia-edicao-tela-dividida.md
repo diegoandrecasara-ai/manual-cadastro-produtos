@@ -160,3 +160,17 @@ Regras daqui em diante:
 3. A soma dos trechos precisa cobrir a fala (no máximo 25% de câmera lenta); imagem congelada só até ~0,2 s.
 4. Depois do render, checar automaticamente o topo de todos os quadros (escuro ou claro demais).
 5. Cada cena precisa ilustrar a frase: quem aparece e o que faz combinam com o que ela diz.
+
+## 12. Sincronismo e transições (v5, 02/12/2026)
+
+Problemas apontados pelo Diego na v4, com a causa de cada um:
+- **"Legenda atrasada" a partir de ~1:18:** a voz foi se descolando da boca. Cada trecho de fala cortado tinha alguns milésimos de áudio a mais que a imagem; nas 29 emendas isso somou 0,4 s.
+- **Final da frase cortado** ("…olhar para o amor de outro jeito"): o vídeo terminava pela imagem, que estava 0,4 s mais curta que o áudio.
+- **Travadinha nas trocas entre tela cheia e tela dividida** (0:09, 0:33, 1:31, 1:56, 2:01, 2:09): havia dois cortes quase juntos, o corte da pausa removida e, 0,1–0,3 s depois, a troca de tela. Isso, mais o atraso proposital de 0,2 s, dava a sensação de engasgo.
+- **Texto do trailer no alívio (1:56):** era resto do cartão "IS YOUR OWN".
+
+Regras:
+1. Cortar a fala em **quadros inteiros**: início e fim de cada trecho na grade de 1/30 s, com o áudio cortado exatamente do mesmo tamanho. Depois de emendar, **medir o sincronismo** (imagem e áudio contra o original) em vários pontos; precisa dar 0.
+2. Deixar ~0,9 s depois da última palavra do CTA.
+3. **A troca de tela acontece no mesmo quadro do corte da pausa.** Nada de dois cortes a poucos quadros um do outro, e nada de atraso proposital na troca.
+4. Cenas do filme: no máximo 30% de câmera lenta e nenhum quadro congelado no fim da cena.
