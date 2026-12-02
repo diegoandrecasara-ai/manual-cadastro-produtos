@@ -174,3 +174,9 @@ Regras:
 2. Deixar ~0,9 s depois da última palavra do CTA.
 3. **A troca de tela acontece no mesmo quadro do corte da pausa.** Nada de dois cortes a poucos quadros um do outro, e nada de atraso proposital na troca.
 4. Cenas do filme: no máximo 30% de câmera lenta e nenhum quadro congelado no fim da cena.
+
+## 13. v6 (02/12/2026): cenas do noivo e pena
+
+- **1:31–1:40** ("…não combinava com a vida que ela queria viver"): saíram Siena e os senhores, que não tinham a ver com a fala. Entraram a Sophie na cozinha do restaurante do noivo e a Sophie sozinha andando por Verona, ou seja, vivendo a vida dele.
+- **Pena de 80 px** (smoothstep) na borda de baixo do filme, como a "pena" da máscara horizontal do CapCut: a junção fica suave sem mudar a cor.
+- A habilidade completa ficou registrada em `.claude/skills/edicao-reels-elisandra/SKILL.md`.

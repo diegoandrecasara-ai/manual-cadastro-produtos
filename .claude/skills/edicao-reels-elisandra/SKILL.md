@@ -1,0 +1,109 @@
+---
+name: edicao-reels-elisandra
+description: Edita os Reels da Elisandra Girardi (Jornada do Amor) no padrão aprovado pelo Diego - tela dividida em camadas com cenas do filme em cima, ela sozinha nas falas de autoridade, enquadramento nivelado, cortes sincronizados e respiro para a troca de música. Use quando pedirem para editar, cortar, montar ou revisar um vídeo dela sobre um filme, série ou história (gravação bruta + trailer/cenas). Não coloca legenda, música, preto e branco nem efeito de voz (isso fica com o Diego no CapCut).
+---
+
+# Edição dos Reels da Elisandra (padrão aprovado)
+
+Primeiro vídeo aprovado neste padrão: **Cartas para Julieta v6** (02/12/2026). O Diego avaliou a v5 como "99,9%". Referência de estilo: a edição de **Comer, Rezar, Amar** que o Diego fez no CapCut. O roteiro segue a skill `roteiro-estilo-hannah` (11 elementos).
+
+Scripts em `scripts/`. O render completo de referência é `edicao-videos/render_cartas_para_julieta_v3.py`, e o histórico de decisões fica em `edicao-videos/guia-edicao-tela-dividida.md`.
+
+## 1. Divisão de trabalho
+
+| Eu faço | Fica com o Diego (CapCut) |
+|---|---|
+| Cortes, tirar pausas e erros | Legenda |
+| Escolher, em cada frase, tela dividida ou ela sozinha | Música (tensa → leve) |
+| Cenas do filme nos lugares certos, em camada | Preto e branco, flash branco |
+| Enquadramento nivelado e zoom | Efeito de voz |
+| Respiro antes do alívio para a troca de música | |
+
+Entrego: o vídeo em 1080×1920 sem legenda e sem música, uma **prancha** (um quadro de cada plano com tempo, tipo de plano e frase) e uma prévia leve (720p, <14 MB) numa página Artifact, para ele assistir no celular.
+
+## 2. Material de entrada e acesso
+
+- **Gravação da Elisandra:** .mov do iPhone, em take único, num subpasta de "1- Jornada do amor - Elisandra / 0.0 Post Instagram / <Filme>" no Drive.
+- **Cenas do filme:** o Diego sobe o **trailer oficial** (gravação de tela) na mesma pasta. Daqui não dá para baixar do YouTube (verificação anti-robô) nem do IMDb. Fotos oficiais do TMDB servem só de reserva.
+- **Arquivos grandes do Drive:** o conector só baixa até 10 MB. Com autorização do Diego, abrir o compartilhamento do arquivo como "qualquer pessoa com o link" (`share_file`, `anyoneWithLink`), baixar de `drive.usercontent.google.com/download?id=…&export=download&confirm=t` e **lembrar o Diego de voltar para Restrito** (eu não consigo desfazer). Sem autorização explícita para aquele arquivo, a sessão bloqueia.
+- **Entregar o vídeo:** o conector também não sobe mais de ~3 MB. O vídeo final vai pelo `SendUserFile` e a prévia por uma página Artifact privada com o `.mp4` em `files`. Nunca publicar no GitHub: o repositório é público.
+- **Hosts do ambiente** (já liberados): drive.usercontent.google.com, drive.google.com, huggingface.co e o CDN dele (us.aws.cdn.hf.co, cas-server.xethub.hf.co…), www.themoviedb.org, image.tmdb.org.
+
+## 3. Passo a passo
+
+1. **Transcrever** com tempo por palavra (`scripts/transcrever.py`, faster-whisper "small" baixado em pasta local; passar o áudio como array, porque o PyAV instalado não aceita `metadata_errors`). Cada frase vira um segmento.
+2. **Marcar os 11 elementos** na transcrição e decidir o plano de cada frase (seção 4). Marcar o **alívio**: é ali que a música troca.
+3. **Medir o rosto** a cada 0,5 s (`scripts/medir_rosto.py`, Haar do OpenCV 4.x; o OpenCV 5 não tem `CascadeClassifier`). O nivelamento usa a mediana por plano: olhos ≈ topo + 0,40 × altura da caixa.
+4. **Mapear o trailer** (`scripts/mapa_cenas_trailer.py`): converte para 30 fps fixo, detecta as cenas e gera `clean_scenes.jpg`. **Olhar a folha** e escolher, para cada frase da história, cenas que ilustrem exatamente o que ela diz.
+5. **Conferir os trechos escolhidos** numa folha com início, meio e fim de cada um, com a área do recorte marcada. Nada de preto, clarão, logo (Summit…), cartão de título ("THE GREATEST LOVE STORY", "IS YOUR OWN") ou fusão para outra cena.
+6. **Cortar a fala em quadros inteiros** (seção 6) e **medir o sincronismo** antes de renderizar.
+7. **Renderizar**, rodando antes o modo de checagem: nenhum trecho com quadro ruim e nenhum congelamento acima de ~0,2 s.
+8. **Checagem final automática:** topo de todos os quadros (escuro <22 ou claro >220 = problema); trocas de tela num corte só; duração do áudio = duração da imagem; a última palavra inteira.
+9. Entregar o vídeo, a prancha e a prévia, e **registrar no guia** o que mudou e por quê.
+
+## 4. Qual plano em cada frase
+
+A tela dividida é para **a história**; a Elisandra sozinha é para **a autoridade**. Tela dividida em ~40% do tempo, quase toda na história.
+
+| Elemento | Plano |
+|---|---|
+| Gancho | Tela dividida |
+| Curiosidade / bloqueio ("…pode te ensinar…") | **Ela sozinha, a frase inteira.** Nada de 1–2 s de tela dividida antes, que fica desarmônico |
+| Storytelling | Tela dividida, 1 a 5 cenas por frase |
+| Identificação ("Talvez você…", "Sabe quando você…") | Ela sozinha |
+| Autoridade ("Como terapeuta…", "eu percebi…") e lista | Ela sozinha |
+| Frase de análise dela em cada item | Ela sozinha |
+| Volta à história ("E o noivo?…") | Tela dividida |
+| Ahá | Ela sozinha |
+| Alívio | Tela dividida (retomada de cenas) e depois ela |
+| Frase de impacto e CTA | Ela sozinha, mais perto |
+
+Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com a seguidora** ou é a **leitura terapêutica dela**, ela fica sozinha.
+
+**A cena tem que ilustrar a frase**: quem aparece e o que faz. Exemplos que o Diego corrigiu:
+- "Ele só falava de trabalho" → o noivo ao telefone, trabalhando.
+- "Não combinava com a vida que ela queria viver" → a Sophie na cozinha do restaurante dele e sozinha andando por Verona. **Não** usar figurantes ou idosos que nada têm a ver com a fala.
+
+## 5. Enquadramento e camadas (medidas da edição do Diego)
+
+- **Ela sozinha:** escala 1,35, olhos em 29% da altura e queixo em ~50%. Do alívio em diante: escala 1,48, olhos em 33%. Frases seguidas sozinha = **um plano contínuo**, com um zoom lento de no máximo +5% no plano inteiro. **Nunca** alternar tamanhos a cada frase: dá "vai e volta" e repique.
+- **Tela dividida, em 3 camadas, como no CapCut:**
+  1. O vídeo dela inteiro (escala 1,14, olhos em 68% da altura).
+  2. O filme no topo, até 990 px (51% da altura), cortado a partir de 1168×476 → 2427×990, centrado no personagem.
+  3. Ela **recortada do fundo** (MODNet onnx `Xenova/modnet` no HF, entrada 512×896, matte suavizado 0,6/0,4 entre quadros) por cima de tudo. O topo da cabeça entra um pouco no filme.
+- **Pena** entre o filme e ela: os últimos **80 px** do filme somem em smoothstep sobre a camada dela. O Diego pediu um degradê sutil na junção, que não quebre a cor. O degradê grande de 300 px para a cor da parede, usado na v1, ficou feio.
+- Cenas do filme em movimento, de 0,4 a 2 s cada; câmera lenta no máximo até 0,7×; nada congelado no fim.
+
+## 6. Cortes e sincronismo (o que mais deu problema)
+
+- Cada frase mantém 0,12 s antes e 0,22 s depois; frases que se encostam viram um trecho só.
+- **Respiro de ~0,9 s antes do alívio** para a troca de música do Diego.
+- Depois da última palavra do CTA, ~0,9 s, limitado ao fim da gravação. Na v4, "…de outro jeito" ficou cortado.
+- **Trechos em quadros inteiros:** início e fim arredondados para 1/30 s; a imagem é cortada por número de quadro (`trim=start_frame/end_frame`) e o áudio exatamente do mesmo tamanho (`atrim` + `apad=whole_dur`). Na v4, os milésimos a mais em cada uma das 29 emendas somaram 0,4 s de atraso da voz a partir de ~1:18 (o Diego viu como "legenda atrasada").
+- **Medir depois de emendar:** comparar a imagem com o original (diferença de quadro) e o áudio (correlação) em 5 a 9 pontos. Precisa dar 0.
+- **A troca de tela cai no mesmo quadro do corte da pausa** (alinhar à emenda mais próxima, até 0,35 s). Sem atraso proposital (L-cut). Dois cortes a 2–9 quadros de distância parecem uma "travadinha".
+- **Gravação de tela tem taxa de quadros variável:** sempre converter para 30 fps fixo antes de mapear ou cortar. Na v3, o tempo lido não batia com o tempo do corte, e entraram o logo da Summit e telas pretas.
+
+## 7. Padrão de música (para encaixar os cortes)
+
+Medido na edição do Diego (grave de 30–150 Hz e tom):
+- **0–16 s, gancho e bloqueio:** tensa e contida.
+- **~16 s, começo da história:** a tensa cresce, com um flash.
+- **Até o fim do ahá:** a tensa chega ao auge.
+- **2 a 3 s de respiro/queda:** o grave cai ~20 dB, com um flash.
+- **Alívio → frase de impacto → CTA (~25 s finais):** música leve, em tom maior.
+
+É o mesmo padrão em todos os posts: a repetição é o que deixa a seguidora confortável e viciada no formato.
+
+## 8. Antes de entregar
+
+- [ ] Plano de cada frase conforme a seção 4; as cenas ilustram a frase.
+- [ ] Nenhum quadro do filme preto, estourado, com logo ou com texto.
+- [ ] Nenhum congelamento acima de 0,2 s.
+- [ ] Sincronismo medido = 0; duração do áudio = duração da imagem; a última palavra inteira.
+- [ ] Cada troca de tela é um corte só.
+- [ ] Olhos na mesma linha em todos os planos do mesmo tipo; queixo e pescoço visíveis.
+- [ ] Pena de 80 px na tela dividida.
+- [ ] Respiro antes do alívio.
+- [ ] Prancha e prévia entregues; lembrete de voltar os arquivos do Drive para Restrito.
+- [ ] Guia atualizado com o que mudou.
