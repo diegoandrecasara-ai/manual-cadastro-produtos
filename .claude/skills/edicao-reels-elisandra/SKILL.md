@@ -86,6 +86,14 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
 - **A troca de tela cai no mesmo quadro do corte da pausa** (alinhar à emenda mais próxima, até 0,35 s). Sem atraso proposital (L-cut). Dois cortes a 2–9 quadros de distância parecem uma "travadinha".
 - **Gravação de tela tem taxa de quadros variável:** sempre converter para 30 fps fixo antes de mapear ou cortar. Na v3, o tempo lido não batia com o tempo do corte, e entraram o logo da Summit e telas pretas.
 
+## 6b. Juntar gravações em partes e reaproveitar frases (Vidas Passadas, 13/12/2026)
+
+- **Várias partes:** converter cada uma para 30 fps fixo e transcrever. Montar a ordem do roteiro por faixas (parte, início, fim). Se ela **regravou uma frase**, usar a melhor versão (ex.: "não permitem" no lugar de "não permite").
+- **Cortar os espaços pela energia do áudio:** janelas de 20 ms, limiar = piso (10º percentil) + 14 dB, ignorando trechos de voz < 0,06 s. Juntar falas separadas por menos de 0,25 s; manter 0,08 s antes e 0,14 s depois. **Descartar fragmentos < 0,45 s sem fala** (movimento, mão indo parar a gravação).
+- Cortar com `-ss` antes do `-i` + `-frames:v N` + `apad`/`-t` em fonte CFR: rápido e exato. Medir o sincronismo depois (deu 0).
+- **CTA padrão** (o Diego cobra quando falta, porque contextualiza quem cai de paraquedas): "Eu sou Elisandra Girardi, terapeuta há mais de 8 anos, e trago histórias como essa para você olhar para o amor de outro jeito." Se ela não gravou essa frase, **reaproveitar de outro vídeo** (Cartas para Julieta, raw 146,76–154,24 s): ampliar e posicionar para o rosto bater com a gravação nova (mesma largura e topo da caixa do rosto), igualar a cor por canal e o volume (RMS).
+- Ordem do fechamento aprovada: quem ela é (com "trago histórias…") → o que ela vai trazer → "me segue por aqui".
+
 ## 7. Padrão de música (para encaixar os cortes)
 
 Medido na edição do Diego (grave de 30–150 Hz e tom):
