@@ -94,6 +94,12 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
 - **CTA padrão** (o Diego cobra quando falta, porque contextualiza quem cai de paraquedas): "Eu sou Elisandra Girardi, terapeuta há mais de 8 anos, e trago histórias como essa para você olhar para o amor de outro jeito." Se ela não gravou essa frase, **reaproveitar de outro vídeo** (Cartas para Julieta, raw 146,76–154,24 s): ampliar e posicionar para o rosto bater com a gravação nova (mesma largura e topo da caixa do rosto), igualar a cor por canal e o volume (RMS).
 - Ordem do fechamento aprovada: quem ela é (com "trago histórias…") → o que ela vai trazer → "me segue por aqui".
 
+## 6c. Divisão de planos vinda do Diego
+
+- O Diego pode mandar o roteiro com **as frases em tela dividida marcadas em itálico** (entre asteriscos); o resto é a Elisandra inteira. Confirmar a leitura com ele em uma lista curta e seguir.
+- O plano fica em `edicao-videos/vidas_plan.py` (começo da frase → cenas). O render `edicao-videos/render_vidas_passadas.py` trabalha direto sobre o vídeo já cortado da etapa 1: alinha cada troca de tela à emenda mais próxima (`parts.json`) e não aplica zoom (o Diego faz os zooms).
+- Trailer de 1168×618 (Vidas Passadas): o filme é escalado para 990 px de altura (1871 px de largura) e recortado em 1080 px, centrado no personagem.
+
 ## 7. Padrão de música (para encaixar os cortes)
 
 Medido na edição do Diego (grave de 30–150 Hz e tom):

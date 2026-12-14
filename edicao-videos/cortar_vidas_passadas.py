@@ -34,9 +34,9 @@ plan = [("p1", 0.0, 137.0, 0.0),    # gancho ... "como se o tempo nunca tivesse 
         ("p2", 3.5, 11.6, 0.0),     # "Porem, mais uma vez ... aconteca" (regravado: "permitem")
         ("p1", 148.8, 177.2, 0.9),  # "E e isso que o filme ensina" ... "Quantas mulheres ... esse amor?" + respiro antes do alivio
         ("p2", 12.7, 33.3, 0.0),    # alivio: "Mas viver ... prontas para viver esse amor."
-        ("p3", 6.72, 14.7, 0.0),     # do video Cartas para Julieta (p3 = 140 s em diante, ajustado): "Eu sou Elisandra Girardi, terapeuta ha mais de 8 anos e trago historias como essa para voce olhar para o amor de outro jeito."
+        ("p2", 34.0, 39.2, 0.0),    # final no padrao (Diego): "E se voce tambem acredita e deseja viver isso, me segue por aqui."
         ("p2", 40.5, 48.6, 0.0),    # "Eu vou continuar trazendo dicas ... para um relacionamento."
-        ("p2", 34.0, 39.2, 0.5)]    # "E se voce tambem acredita e deseja viver isso, me segue por aqui." (fecha o video)
+        ("p3", 6.72, 14.73, 0.5)]   # (Cartas para Julieta, ajustado) "Eu sou Elisandra Girardi, terapeuta ha mais de 8 anos e trago historias como essa para voce olhar para o amor de outro jeito."
 parts = []
 for p, t0, t1, tail in plan:
     iv = voiced(p, t0, t1)
