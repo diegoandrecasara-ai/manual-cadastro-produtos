@@ -100,6 +100,14 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
 - O plano fica em `edicao-videos/vidas_plan.py` (começo da frase → cenas). O render `edicao-videos/render_vidas_passadas.py` trabalha direto sobre o vídeo já cortado da etapa 1: alinha cada troca de tela à emenda mais próxima (`parts.json`) e não aplica zoom (o Diego faz os zooms).
 - Trailer de 1168×618 (Vidas Passadas): o filme é escalado para 990 px de altura (1871 px de largura) e recortado em 1080 px, centrado no personagem.
 
+## 6d. Scripts genéricos (a partir de 14/12/2026)
+
+- `edicao-videos/cortar.py config.json saida.mp4`: etapa 1. A config lista as fontes CFR, os wavs e o plano `[fonte, início, fim, cauda]`. Exemplos em `amor_cut.json` e `ilha_cut.json`. Regravações e tropeços ("E trago interpretações") ficam fora das faixas.
+- `edicao-videos/render_tela.py tela.json saida.mp4 modnet.onnx`: etapa 2. A config aponta o vídeo cortado, o trailer CFR (largura e altura), o plano (`*_plan.py`), a transcrição, os rostos, `parts.json` e `clean_scenes.json`. Com `CHECK_ONLY=1`, só lista os planos, o tempo de imagem parada e os quadros ruins. Quando os trechos não cobrem a fala, cada um é **esticado até o fim limpo da própria cena**.
+- `plancheck.py tela.json saida.jpg`: folha de conferência de todos os trechos (início, meio e fim, com o recorte marcado). `big_sheet.py`: folha grande das cenas do trailer, para identificar os personagens.
+- **Gravação de tela do trailer:** o começo e o fim podem ter os **botões do player** (pausar, avançar, "assista a seguir"). Na v1 de O Amor Não Tira Férias, o primeiro trecho do trailer entrou com os botões. Descartar a primeira e a última cena do mapa e conferir a prancha procurando interface.
+- O plano de cenas (Amor, Ilha) segue a seção 4, quando o Diego não marca as frases: história = tela dividida; bloqueio, identificação, análise, virada, ahá, alívio de autoridade e CTA = ela inteira.
+
 ## 7. Padrão de música (para encaixar os cortes)
 
 Medido na edição do Diego (grave de 30–150 Hz e tom):
