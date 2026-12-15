@@ -108,6 +108,12 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
 - **Gravação de tela do trailer:** o começo e o fim podem ter os **botões do player** (pausar, avançar, "assista a seguir"). Na v1 de O Amor Não Tira Férias, o primeiro trecho do trailer entrou com os botões. Descartar a primeira e a última cena do mapa e conferir a prancha procurando interface.
 - O plano de cenas (Amor, Ilha) segue a seção 4, quando o Diego não marca as frases: história = tela dividida; bloqueio, identificação, análise, virada, ahá, alívio de autoridade e CTA = ela inteira.
 
+## 6e. Cena extra enviada pelo Diego
+
+- Quando o trailer não tem a cena citada na fala (ex.: o senhor de 90 anos em O Amor Não Tira Férias), o Diego sobe um trecho do filme. Converter para 30 fps fixo, emendar ao fim do trailer (`trailer_plus.mp4`) e somar o deslocamento (duração do trailer) aos tempos. Evitar notificações do celular que aparecem na gravação de tela (ex.: "Voyage", de 34 a 37 s).
+- Cena muito mais escura que o resto: clarear só esses trechos (`bright_from` + `bright_eq` na config: `eq=gamma=1.35:brightness=0.02:contrast=1.05:saturation=1.08`).
+- Evitar a mesma pessoa ao telefone em vários trechos seguidos: o Diego achou repetitivo.
+
 ## 7. Padrão de música (para encaixar os cortes)
 
 Medido na edição do Diego (grave de 30–150 Hz e tom):

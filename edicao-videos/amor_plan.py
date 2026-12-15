@@ -4,9 +4,9 @@ PLAN = [
     ("duas mulheres", [(40.65, 41.55, .5), (32.75, 33.55, .45), (55.15, 55.65, .5), (61.15, 61.65, .45), (42.45, 43.55, 0.5), (44.65, 45.75, 0.5)]),     # Iris chorando, Amanda no computador, Amanda com a mala na neve, Iris chegando em LA
     ("e foi ai que o amor", [(64.85, 65.75, .5), (66.45, 66.85, .5), (67.15, 67.75, .5), (68.65, 69.45, .5)]),  # Graham e Amanda, Iris e Miles
     ("vivia presa", [(18.15, 18.85, .5), (21.45, 22.05, .5), (25.05, 26.75, .5), (24.15, 24.85, .45), (27.0, 28.0, 0.5)]),        # Jasper, Iris, Jasper anunciando noivado com outra, Iris
-    ("ate que um senhor", [(94.45, 95.25, .5), (100.85, 101.25, .5), (114.65, 115.05, .5), (116.15, 117.6, .5), (72.45, 73.55, 0.5), (140.05, 141.45, 0.5)]),  # Iris escutando, Iris, Iris ao telefone
+    ("ate que um senhor", [(173.6, 175.6, .4), (170.4, 172.4, .55), (175.6, 177.3, .4), (177.5, 179.2, .5), (192.7, 194.3, .38)]),  # Arthur (90 anos) falando com a Iris - cena enviada pelo Diego (trailer_plus, +149,4 s)
     ("voce e a atriz", None),
-    ("e foi a partir dai", [(110.65, 111.45, .5), (113.55, 113.95, .5), (108.95, 109.75, .45), (112.35, 112.75, 0.5), (121.75, 122.15, 0.5)]),              # Iris ao telefone, a ficha caindo
+    ("e foi a partir dai", [(162.4, 164.4, .65), (188.0, 189.6, .7)]),  # a Iris reagindo ao Arthur (a ficha caindo)
     ("quando o ex volta", [(20.15, 21.15, .5), (22.35, 22.85, .5), (25.95, 26.75, .5)]),                     # Jasper na festa, o ex
     ("ela finalmente consegue", [(32.05, 32.55, .5), (36.15, 37.35, .5), (131.75, 133.4, .5)]),                 # Iris na rua de Londres, Iris na neve, Iris decidida ao telefone
     ("amanda passou", [(45.95, 46.85, .5), (2.75, 3.45, .5), (10.35, 11.15, .45), (12.75, 13.05, .5), (7.05, 8.05, 0.5), (9.45, 10.05, 0.5), (11.45, 11.75, 0.5)]),       # Amanda, o fim com o Ethan
