@@ -63,7 +63,7 @@ def clip_frames(c):
     if not os.path.exists(fn):
         x = int(min(max(0, cx * SC_W - W / 2), SC_W - W))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", TRAILER, "-t", f"{t1 - t0:.3f}",
-                        "-vf", f"fps={FPS},scale={SC_W}:{TOPH}:flags=lanczos,crop={W}:{TOPH}:{x}:0,unsharp=5:5:0.5" + (CFG.get("bright_eq", "") if t0 >= CFG.get("bright_from", 1e9) else ""),
+                        "-vf", f"fps={FPS},scale={SC_W}:{TOPH}:flags=lanczos,crop={W}:{TOPH}:{x}:0,unsharp=5:5:0.5" + (CFG.get("bright_eq", "") if (t0 >= CFG.get("bright_from", 1e9) or any(a <= t0 < b for a, b in CFG.get("bright_ranges", []))) else ""),
                         "-an", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", fn], check=True)
     cap = cv2.VideoCapture(fn); fr = []
     while True:
