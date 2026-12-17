@@ -29,8 +29,10 @@ def voiced(p, t0, t1):
     return [[max(t0, a - PRE), min(t1, b + POST)] for a, b in merged if b - a >= 0.2]
 
 parts = []
-for p, t0, t1, tail in cfg["plan"]:
+for item in cfg["plan"]:
+    p, t0, t1, tail = item[:4]; lead = item[4] if len(item) > 4 else 0.0   # lead: respiro antes da primeira fala da faixa
     t1 = min(t1, DUR[p]); iv = voiced(p, t0, t1); first = True
+    if iv and lead: iv[0][0] = max(t0, iv[0][0] - lead)
     for a, b in iv:
         if not first and a <= parts[-1][2]: parts[-1][2] = max(parts[-1][2], b)
         else: parts.append([p, a, b])
