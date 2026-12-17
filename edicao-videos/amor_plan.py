@@ -7,8 +7,8 @@ PLAN = [
     ("ate que um senhor", [(173.6, 175.6, .4), (170.4, 172.4, .55), (175.6, 177.3, .4), (177.5, 179.2, .5), (192.7, 194.3, .38)]),  # Arthur (90 anos) falando com a Iris - cena enviada pelo Diego (trailer_plus, +149,4 s)
     ("voce e a atriz", None),
     ("e foi a partir dai", [(162.4, 164.4, .65), (188.0, 189.6, .7)]),  # a Iris reagindo ao Arthur (a ficha caindo)
-    ("quando o ex volta", [(20.15, 21.15, .5), (22.35, 22.85, .5), (25.95, 26.75, .5)]),                     # Jasper na festa, o ex
-    ("ela finalmente consegue", [(32.05, 32.55, .5), (36.15, 37.35, .5), (131.75, 133.4, .5)]),                 # Iris na rua de Londres, Iris na neve, Iris decidida ao telefone
+    ("quando o ex volta", [(221.27, 223.97, 0.6), (228.07, 230.67, 0.55)]),  # Jasper no sofa e o beijo (clipe 'Ires terminando com jasper')
+    ("ela finalmente consegue", [(339.27, 341.27, 0.5), (351.37, 353.97, 0.55), (367.47, 370.87, 0.5)]),  # Iris manda o Jasper embora, fecha a porta e comemora
     ("amanda passou", [(45.95, 46.85, .5), (2.75, 3.45, .5), (10.35, 11.15, .45), (12.75, 13.05, .5), (7.05, 8.05, 0.5), (9.45, 10.05, 0.5), (11.45, 11.75, 0.5)]),       # Amanda, o fim com o Ethan
     ("nao chorava", [(29.95, 31.25, .5), (14.05, 15.05, .5), (70.55, 71.45, .5)]),                              # Amanda fria, na defensiva
     ("olhava para", [(73.85, 76.55, .5), (77.45, 78.55, .5), (96.55, 97.15, .5)]),                              # Miles e Iris no restaurante
@@ -16,6 +16,6 @@ PLAN = [
     ("e se reconectava", None),
     ("mesmo sem saber", [(67.95, 68.45, .5), (67.15, 67.75, .5), (76.85, 77.25, .5), (59.65, 60.25, .5), (71.65, 72.25, 0.5), (96.55, 97.15, 0.5), (77.45, 78.55, 0.5)]),     # Miles, Iris
     ("e com a amanda", [(64.85, 65.75, .5), (65.95, 66.25, .5), (81.35, 81.95, .5), (82.25, 83.45, .5)]),     # Graham e Amanda
-    ("o amor, a familia", [(99.85, 100.55, .5), (99.15, 99.65, .5), (85.85, 86.85, .5), (88.35, 88.75, 0.5), (89.95, 90.45, 0.5)]),                      # Graham com as filhas, Amanda
-    ("a mulher que nao", [(93.05, 94.25, .5), (95.45, 96.25, .5), (87.15, 88.05, .5), (88.35, 88.75, .5)]),    # Amanda emocionada
+    ("o amor, a familia", [(533.1, 536.1, 0.5), (617.1, 619.6, 0.5), (573.1, 574.9, 0.45)]),  # Amanda com o Graham e as filhas (clipe 'Amanda conhecendo as filhas')
+    ("a mulher que nao", [(755.97, 760.47, 0.5), (762.97, 767.47, 0.5), (774.67, 776.97, 0.45)]),  # Amanda chorando no carro (clipe 'Amandachorando')
 ]
