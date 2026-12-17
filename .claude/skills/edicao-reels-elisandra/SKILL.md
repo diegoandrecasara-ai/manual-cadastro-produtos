@@ -112,6 +112,7 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
 ## 6e. Cena extra enviada pelo Diego
 
 - Quando o trailer não tem a cena citada na fala (ex.: o senhor de 90 anos em O Amor Não Tira Férias), o Diego sobe um trecho do filme. Converter para 30 fps fixo, emendar ao fim do trailer (`trailer_plus.mp4`) e somar o deslocamento (duração do trailer) aos tempos. Evitar notificações do celular que aparecem na gravação de tela (ex.: "Voyage", de 34 a 37 s).
+- **Interface do player nos clipes gravados da tela:** botões (pausar, avançar), título do vídeo ("Sharing drinks and stories"), "inscreva-se" e notificações podem aparecer no meio do clipe. Começar cada trecho pelo menos 0,5 s depois que a interface some, porque o primeiro quadro pode carregar o anterior. Depois do render, conferir numa folha o primeiro e o último quadro de cada trecho. Na v3 de O Amor Não Tira Férias, entrou um quadro com o player aos 1:52.
 - Cena muito mais escura que o resto: clarear só esses trechos (`bright_from` + `bright_eq` na config: `eq=gamma=1.35:brightness=0.02:contrast=1.05:saturation=1.08`).
 - Evitar a mesma pessoa ao telefone em vários trechos seguidos: o Diego achou repetitivo.
 

@@ -16,6 +16,6 @@ PLAN = [
     ("e se reconectava", None),
     ("mesmo sem saber", [(67.95, 68.45, .5), (67.15, 67.75, .5), (76.85, 77.25, .5), (59.65, 60.25, .5), (71.65, 72.25, 0.5), (96.55, 97.15, 0.5), (77.45, 78.55, 0.5)]),     # Miles, Iris
     ("e com a amanda", [(64.85, 65.75, .5), (65.95, 66.25, .5), (81.35, 81.95, .5), (82.25, 83.45, .5)]),     # Graham e Amanda
-    ("o amor, a familia", [(533.1, 536.1, 0.5), (617.1, 619.6, 0.5), (573.1, 574.9, 0.45)]),  # Amanda com o Graham e as filhas (clipe 'Amanda conhecendo as filhas')
+    ("o amor, a familia", [(533.1, 536.1, 0.5), (617.1, 619.6, 0.5), (573.6, 575.2, 0.45)]),  # Amanda com o Graham e as filhas (clipe 'Amanda conhecendo as filhas')
     ("a mulher que nao", [(755.97, 760.47, 0.5), (762.97, 767.47, 0.5), (774.67, 776.97, 0.45)]),  # Amanda chorando no carro (clipe 'Amandachorando')
 ]
