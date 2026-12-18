@@ -18,7 +18,7 @@ PLAN = [
     ("Entao Mark", [R("c10", 2.15, 6.05, .72)]),                               # CENA 10
     ("se declara", [R("c11", 14.8, 19.98, .5)]),                              # CENA 11
     ("eu gosto de voce", None),
-    ("Mas o Daniel", [R("c12", 0.1, 4.7, .5, .62)]),                               # CENA 12
+    ("Mas o Daniel", [R("c12", 0.1, 4.7, .0, .55)]),                               # CENA 12
     ("So que agora ela", [R("c13", 0.1, 8.4, .40)]),                           # CENA 13
     ("Entao deu um basta", None),
     ("Ela se permite", [R("coo", 17.5, 20.1, .5)]),                           # CENA 14 (arquivo "oo")
