@@ -57,14 +57,22 @@ for sh in shots: sh["cx"], sh["eye"] = face_for(sh["t"], sh["end"])
 # ---------- trailer clips
 os.makedirs(CFG["clips"], exist_ok=True); _cache = {}
 SC_W = int(round(CFG.get("trailer_w", 1168) * TOPH / CFG["trailer_h"] / 2) * 2)
+def make_clip(src, t0, t1, cx, z, fn, sc_w):
+    """recorte 1080x990 do filme; z<1 = menos zoom (filme menor, laterais com a propria cena desfocada)"""
+    x = int(min(max(0, cx * sc_w - W / 2), sc_w - W))
+    eq = CFG.get("bright_eq", "") if (t0 >= CFG.get("bright_from", 1e9) or any(a <= t0 < b for a, b in CFG.get("bright_ranges", []))) else ""
+    if z >= 1:
+        cmd = ["-vf", f"fps={FPS},scale={sc_w}:{TOPH}:flags=lanczos,crop={W}:{TOPH}:{x}:0,unsharp=5:5:0.5" + eq]
+    else:
+        fw, fh = int(sc_w * z / 2) * 2, int(TOPH * z / 2) * 2; cw = min(W, fw); xz = int(min(max(0, cx * fw - cw / 2), fw - cw)); y0 = max(0, int((TOPH - 240 - fh) / 2))
+        cmd = ["-filter_complex", f"[0:v]fps={FPS},split[a][b];[a]scale={sc_w}:{TOPH},crop={W}:{TOPH}:{x}:0,gblur=sigma=28,eq=brightness=-0.07:saturation=0.85[bg];"
+               f"[b]scale={fw}:{fh}:flags=lanczos,crop={cw}:{fh}:{xz}:0,unsharp=5:5:0.5{eq}[fg];[bg][fg]overlay={(W - cw) // 2}:{y0}"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", src, "-t", f"{t1 - t0:.3f}"] + cmd + ["-an", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-pix_fmt", "yuv420p", fn], check=True)
 def clip_frames(c):
     if c in _cache: return _cache[c]
-    t0, t1, cx = c; fn = os.path.join(CFG["clips"], f"c_{t0:.2f}_{t1:.2f}_{cx:.2f}.mp4")
-    if not os.path.exists(fn):
-        x = int(min(max(0, cx * SC_W - W / 2), SC_W - W))
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", TRAILER, "-t", f"{t1 - t0:.3f}",
-                        "-vf", f"fps={FPS},scale={SC_W}:{TOPH}:flags=lanczos,crop={W}:{TOPH}:{x}:0,unsharp=5:5:0.5" + (CFG.get("bright_eq", "") if (t0 >= CFG.get("bright_from", 1e9) or any(a <= t0 < b for a, b in CFG.get("bright_ranges", []))) else ""),
-                        "-an", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", fn], check=True)
+    t0, t1, cx = c[:3]; z = c[3] if len(c) > 3 else 1.0
+    fn = os.path.join(CFG["clips"], f"c_{t0:.2f}_{t1:.2f}_{cx:.2f}_{z:.2f}.mp4")
+    if not os.path.exists(fn): make_clip(TRAILER, t0, t1, cx, z, fn, SC_W)
     cap = cv2.VideoCapture(fn); fr = []
     while True:
         ok, f = cap.read()

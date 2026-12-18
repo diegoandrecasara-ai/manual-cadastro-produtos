@@ -35,11 +35,18 @@ def deep_bg(t=0, seed=3):
     return img
 
 def ctext(d, y, txt, font, fill, spacing=0, alpha=255):
+    """texto centralizado; alpha<255 desenha numa camada transparente (o Pillow ignora o alfa do texto ao desenhar direto)"""
+    if alpha <= 0: return
+    col = fill if isinstance(fill, tuple) else hexrgb(fill)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
     if spacing:
-        ws = [d.textlength(c, font=font) + spacing for c in txt]; x = (W - sum(ws) + spacing) / 2
-        for c, w in zip(txt, ws): d.text((x, y), c, font=font, fill=fill + (alpha,) if isinstance(fill, tuple) else fill); x += w
+        ws = [ld.textlength(c, font=font) + spacing for c in txt]; x = (W - sum(ws) + spacing) / 2
+        for c, w in zip(txt, ws): ld.text((x, y), c, font=font, fill=col[:3] + (255,)); x += w
     else:
-        w = d.textlength(txt, font=font); d.text(((W - w) / 2, y), txt, font=font, fill=fill + (alpha,) if isinstance(fill, tuple) else fill)
+        w = ld.textlength(txt, font=font); ld.text(((W - w) / 2, y), txt, font=font, fill=col[:3] + (255,))
+    if alpha < 255:
+        a = np.asarray(lay.getchannel("A"), np.float32) * (alpha / 255); lay.putalpha(Image.fromarray(a.astype(np.uint8)))
+    im = d._image; im.paste(lay, (0, 0), lay)
 
 def card_abertura(t):
     img = deep_bg(t); d = ImageDraw.Draw(img, "RGBA"); a = lambda t0: int(255 * ease((t - t0) / 0.6))
@@ -110,4 +117,53 @@ def card_fecho(t, frase="Está feito.", sub=None):
     if r > 30: d.text((cx - 14, cy - 8), "♥", font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 40), fill=hexrgb(ROSE_SOFT))
     ctext(d, 530, frase, F("serif_b", 116), hexrgb(CREAM), alpha=int(255 * ease((t - 1.0) / 0.6)))
     if sub: ctext(d, 670, sub, F("serif_i", 66), hexrgb(ROSE_SOFT), alpha=int(255 * ease((t - 2.2) / 0.7)))
+    return img
+
+# ---------- abertura "universo": estrelas girando, luzes douradas e rose em espiral formando um coracao (o amor chegando) ----------
+_UNI = {}
+def _uni_setup():
+    if _UNI: return _UNI
+    rng = np.random.default_rng(7)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    a, b = np.array(hexrgb("#0d2433"), np.float32), np.array(hexrgb(DEEP), np.float32)
+    g = ((yy / H) * 0.8 + (xx / W) * 0.2)[..., None]; base = a * (1 - g) + b * g
+    def blob(cx, cy, r, col, k):  # nebulosa suave
+        m = np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)))[..., None]; return m * np.array(hexrgb(col), np.float32) * k
+    _UNI["bg"] = base + blob(300, 250, 260, ROSE, .22) + blob(820, 480, 300, GOLD, .14) + blob(540, 330, 200, ROSE_SOFT, .08)
+    n = 260; _UNI["stars"] = np.c_[rng.uniform(0, 2 * np.pi, n), rng.uniform(40, 900, n), rng.uniform(.6, 2.6, n), rng.uniform(0, 6.28, n)]
+    m = 620; s = rng.uniform(0, 2 * np.pi, m)
+    hx = 16 * np.sin(s) ** 3; hy = -(13 * np.cos(s) - 5 * np.cos(2 * s) - 2 * np.cos(3 * s) - np.cos(4 * s))
+    j = rng.normal(0, .35, (m, 2)); hx, hy = (hx + j[:, 0]) * 12.5, (hy + j[:, 1]) * 12.5
+    _UNI["p"] = dict(rt=np.hypot(hx, hy), at=np.arctan2(hy, hx), r0=rng.uniform(650, 1150, m), spin=rng.uniform(2.2, 4.2, m) * rng.choice([1, 1, 1, -1], m),
+                     t0=rng.uniform(0.0, 1.1, m), dur=rng.uniform(1.0, 1.6, m), sz=rng.uniform(1.6, 3.6, m), gold=rng.random(m) < .6)
+    return _UNI
+
+def card_universo(t, cx=540, cy=300):
+    u = _uni_setup(); img = Image.fromarray(u["bg"].clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(img, "RGBA")
+    for an, r, sz, ph in u["stars"]:                           # o universo girando devagar
+        a = an + t * 0.06; x, y = cx + r * math.cos(a), cy + r * math.sin(a) * .8
+        al = int(70 + 160 * (0.5 + 0.5 * math.sin(t * 2.6 + ph))); d.ellipse([x - sz, y - sz, x + sz, y + sz], fill=(255, 246, 228, al))
+    glow = Image.new("RGB", (W, H), (0, 0, 0)); gd = ImageDraw.Draw(glow)
+    p = u["p"]; beat = 1 + 0.045 * max(0., math.sin(2 * math.pi * 1.25 * max(0., t - 2.2))) ** 4
+    for k in range(4, -1, -1):                                 # rastro: 4 posicoes anteriores + atual
+        tt = t - k * 0.045
+        q = np.clip((tt - p["t0"]) / p["dur"], 0, 1); e = q * q * (3 - 2 * q); w = (1 - e)
+        r = p["rt"] * beat + (p["r0"] - p["rt"]) * w ** 1.3; a = p["at"] + p["spin"] * w ** 2
+        xs, ys = cx + r * np.cos(a), cy + r * np.sin(a); vis = tt > p["t0"] - 0.6
+        fade = 1 - k / 5
+        for i in np.nonzero(vis)[0]:
+            col = hexrgb(GOLD) if p["gold"][i] else hexrgb("#e6a89c")
+            if e[i] >= 1: col = tuple(min(255, int(c * 1.15)) for c in col)
+            sz = p["sz"][i] * (0.6 + 0.4 * fade); c2 = tuple(int(c * fade) for c in col)
+            gd.ellipse([xs[i] - sz, ys[i] - sz, xs[i] + sz, ys[i] + sz], fill=c2)
+    ga = np.asarray(glow, np.float32); bl = np.asarray(glow.filter(ImageFilter.GaussianBlur(9)), np.float32)
+    core = ease((t - 1.9) / 0.9)                                # brilho que acende dentro do coracao
+    yy, xx = _UNI.setdefault("grid", np.mgrid[0:H, 0:W].astype(np.float32))
+    halo = np.exp(-(((xx - cx) ** 2 + ((yy - cy + 20) * 1.15) ** 2) / (2 * (150 * beat) ** 2)))[..., None] * np.array(hexrgb("#f3b8a8"), np.float32) * 0.55 * core
+    out = np.asarray(img, np.float32); out = 255 - (255 - out) * (255 - np.clip(ga + bl * 2.2 + halo, 0, 255)) / 255   # screen
+    img = Image.fromarray(out.clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(img, "RGBA")
+    al = lambda t0: int(255 * ease((t - t0) / 0.6))
+    ctext(d, 52, "JORNADA DO AMOR", F("serif_b", 38), hexrgb(GOLD), spacing=9, alpha=al(0.2))
+    ctext(d, 548, "Ritual de Virada", F("serif_b", 118), hexrgb(CREAM), alpha=al(1.7))
+    ctext(d, 686, "para atrair o novo amor", F("serif_i", 62), hexrgb(ROSE_SOFT), alpha=al(2.2))
     return img
