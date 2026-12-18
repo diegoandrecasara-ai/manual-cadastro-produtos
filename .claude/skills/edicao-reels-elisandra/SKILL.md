@@ -9,6 +9,19 @@ Primeiro vídeo aprovado neste padrão: **Cartas para Julieta v6** (02/12/2026).
 
 Scripts em `scripts/`. O render completo de referência é `edicao-videos/render_cartas_para_julieta_v3.py`, e o histórico de decisões fica em `edicao-videos/guia-edicao-tela-dividida.md`.
 
+## 0. PRIORIDADE MÁXIMA: personagens principais sempre inteiros no quadro
+
+Ordem direta do Diego (18/12/2026), depois do Bridget Jones v3/v4: **não pode acontecer de novo.**
+
+- Em **toda** cena do filme, os personagens principais aparecem **por inteiro**: rosto completo, sem testa, queixo ou lateral do rosto cortados pela borda, e o casal inteiro quando a frase fala do casal (beijo, abraço). Isso vale mais do que encher a tela.
+- Na tela dividida o topo mostra só 1080 px dos 2338 px de largura do filme (~46%), então é fácil cortar alguém. Antes de renderizar, **olhar o início, o meio e o fim de cada clipe já recortado** (`plancheck.py` ou um quadro de `clips/`) e conferir pessoa por pessoa.
+- **Como corrigir:**
+  1. Mover o centro do recorte (`cx`) para o personagem.
+  2. Se duas pessoas ou o casal não cabem em 1080 px, **diminuir o zoom**: o 4º valor do clipe, `z` (de 0,55 a 0,8), mostra o filme menor, e as laterais são preenchidas com a própria cena desfocada (`scripts/render_tela.py`, função `make_clip`). Com `z ≤ 0,46` entra a largura inteira do filme.
+  3. Com `z < 1` e alguém ainda na borda, mover `cx` (0 = encostado à esquerda, 1 = à direita).
+- Casos que voltaram para correção: o Mark descentralizado (cena 10, 1:24); o rosto do chefe (cena 5); a Bridget cortada na borda esquerda (cena 12, corrigida com `z=.55, cx=0`); o beijo apertado (cena 15, `z=.62`).
+- Também vale para os vídeos de cenas extras (pasta da Lisa, "reserva"): cortar as barras pretas, normalizar para 2338×990 e conferir o enquadramento do mesmo jeito.
+
 ## 1. Divisão de trabalho
 
 | Eu faço | Fica com o Diego (CapCut) |
@@ -73,6 +86,7 @@ Regra para a dúvida: se a frase fala **do filme**, entra o filme; se fala **com
   2. O filme no topo, até 990 px (51% da altura), cortado a partir de 1168×476 → 2427×990, centrado no personagem.
   3. Ela **recortada do fundo** (MODNet onnx `Xenova/modnet` no HF, entrada 512×896, matte suavizado 0,6/0,4 entre quadros) por cima de tudo. O topo da cabeça entra um pouco no filme.
 - **Degradê na junção, em toda tela dividida:** os últimos **240 px** do filme somem em smoothstep sobre a camada dela, até atrás da cabeça. Assim não fica linha de divisão visível atrás da cabeça. Com 80 px o Diego ainda via a linha; com 320 px o degradê tapava o efeito de ela estar na frente da tela. **240 px** (v7) é o ponto aprovado. Na v1 o degradê ia para uma cor de parede chapada e sem ela recortada na frente, e ficou feio. O que funciona é filme → camada real dela (a parede de verdade) + ela recortada por cima.
+- **Aberturas e cenas "de clima":** usar cena real (do filme ou de um vídeo enviado pelo Diego), não animação gerada. Em 18/12/2026 a animação de universo com coração foi recusada por ficar "muito IA". As cartelas de passos do ritual (`ritual_cards.py`) continuam aprovadas.
 - Cenas do filme em movimento, de 0,4 a 2 s cada; câmera lenta no máximo até 0,7×; nada congelado no fim.
 
 ## 6. Cortes e sincronismo (o que mais deu problema)
@@ -129,6 +143,7 @@ Medido na edição do Diego (grave de 30–150 Hz e tom):
 
 ## 8. Antes de entregar
 
+- [ ] **Personagens principais inteiros em todas as cenas (seção 0): nenhum rosto cortado na borda, casal inteiro. Conferido quadro a quadro no vídeo final.**
 - [ ] Plano de cada frase conforme a seção 4; as cenas ilustram a frase.
 - [ ] Nenhum quadro do filme preto, estourado, com logo ou com texto.
 - [ ] Nenhum congelamento acima de 0,2 s.
