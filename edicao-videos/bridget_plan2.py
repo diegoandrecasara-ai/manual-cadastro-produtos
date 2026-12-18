@@ -13,7 +13,7 @@ PLAN = [
     ("mas mesmo assim", [R("c07", 3.4, 6.1, .5)]),                            # CENA 7
     ("Ate descobrir", [R("c08", 9.6, 11.35, .5), R("c08", 13.15, 14.5, .5)]),  # CENA 8
     ("A Bridget achava", [R("c09", 33.0, 39.2, .5)]),                         # CENA 9
-    ("Entao Mark", [R("c10", 2.15, 6.05, .5)]),                               # CENA 10
+    ("Entao Mark", [R("c10", 2.15, 6.05, .72)]),                               # CENA 10
     ("se declara", [R("c11", 14.8, 19.98, .5)]),                              # CENA 11
     ("eu gosto de voce", None),
     ("Mas o Daniel", [R("c12", 0.1, 4.7, .5)]),                               # CENA 12
