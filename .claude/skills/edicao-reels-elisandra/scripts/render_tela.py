@@ -64,9 +64,10 @@ def make_clip(src, t0, t1, cx, z, fn, sc_w):
     if z >= 1:
         cmd = ["-vf", f"fps={FPS},scale={sc_w}:{TOPH}:flags=lanczos,crop={W}:{TOPH}:{x}:0,unsharp=5:5:0.5" + eq]
     else:
-        fw, fh = int(sc_w * z / 2) * 2, int(TOPH * z / 2) * 2; cw = min(W, fw); xz = int(min(max(0, cx * fw - cw / 2), fw - cw)); y0 = max(0, int((TOPH - 240 - fh) / 2))
-        cmd = ["-filter_complex", f"[0:v]fps={FPS},split[a][b];[a]scale={sc_w}:{TOPH},crop={W}:{TOPH}:{x}:0,gblur=sigma=28,eq=brightness=-0.07:saturation=0.85[bg];"
-               f"[b]scale={fw}:{fh}:flags=lanczos,crop={cw}:{fh}:{xz}:0,unsharp=5:5:0.5{eq}[fg];[bg][fg]overlay={(W - cw) // 2}:{y0}"]
+        fw, fh = int(sc_w * z / 2) * 2, int(TOPH * z / 2) * 2; cw = min(W, fw); xz = int(min(max(0, cx * fw - cw / 2), fw - cw))
+        cmd = ["-filter_complex", f"[0:v]fps={FPS},split[a][b];[a]scale={sc_w}:{TOPH},crop={W}:{TOPH}:{x}:0,gblur=sigma=30[bg];"
+               f"[b]scale={fw}:{fh}:flags=lanczos,crop={cw}:{fh}:{xz}:0,unsharp=5:5:0.5{eq},format=yuva420p,geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*min(1,Y/110)'[fg];"
+               f"[bg][fg]overlay={(W - cw) // 2}:{TOPH - fh},format=yuv420p"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", src, "-t", f"{t1 - t0:.3f}"] + cmd + ["-an", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-pix_fmt", "yuv420p", fn], check=True)
 def clip_frames(c):
     if c in _cache: return _cache[c]

@@ -15,11 +15,13 @@ Ordem direta do Diego (18/12/2026), depois do Bridget Jones v3/v4: **não pode a
 
 - Em **toda** cena do filme, os personagens principais aparecem **por inteiro**: rosto completo, sem testa, queixo ou lateral do rosto cortados pela borda, e o casal inteiro quando a frase fala do casal (beijo, abraço). Isso vale mais do que encher a tela.
 - Na tela dividida o topo mostra só 1080 px dos 2338 px de largura do filme (~46%), então é fácil cortar alguém. Antes de renderizar, **olhar o início, o meio e o fim de cada clipe já recortado** (`plancheck.py` ou um quadro de `clips/`) e conferir pessoa por pessoa.
-- **Como corrigir:**
+- **O padrão da tela dividida vale sempre**: o filme preenche a parte de cima inteira (1080×990), sem tarja, faixa escura ou borda, e some no degradê de 240 px sobre a Elisandra. Toda cena do vídeo, inclusive a abertura, fica igual às outras.
+- **Como corrigir, sem sair do padrão:**
   1. Mover o centro do recorte (`cx`) para o personagem.
-  2. Se duas pessoas ou o casal não cabem em 1080 px, **diminuir o zoom**: o 4º valor do clipe, `z` (de 0,55 a 0,8), mostra o filme menor, e as laterais são preenchidas com a própria cena desfocada (`scripts/render_tela.py`, função `make_clip`). Com `z ≤ 0,46` entra a largura inteira do filme.
-  3. Com `z < 1` e alguém ainda na borda, mover `cx` (0 = encostado à esquerda, 1 = à direita).
-- Casos que voltaram para correção: o Mark descentralizado (cena 10, 1:24); o rosto do chefe (cena 5); a Bridget cortada na borda esquerda (cena 12, corrigida com `z=.55, cx=0`); o beijo apertado (cena 15, `z=.62`).
+  2. Se o casal ou as duas pessoas não cabem em 1080 px, **escolher outro momento da mesma cena** em que eles estejam mais próximos ou mais distantes da câmera e caibam inteiros (exemplo: Bridget cena 15, o beijo em close de 1:01, de 22,8 a 25,0 s do clipe, com `cx=.43`, no lugar do beijo largo). Dá para juntar dois trechos da mesma cena no mesmo plano.
+  3. Só em último caso, e avisando o Diego, usar `z<1` (o filme menor). Em 19/12/2026 o Diego recusou porque "ficou com tarja preta no meio, não está dentro do padrão".
+- **Fim de cada clipe:** conferir os últimos quadros. Os cortes da Lisa às vezes passam alguns décimos do fim da cena e entram na cena seguinte, um quadro escuro ou outro ambiente. No ritual, aos 15 s, a cena 3 passou 0,6 s e entrou um quadro escuro. Cortar antes da troca, com a troca de cena detectada por diferença de quadro.
+- Casos que voltaram para correção: o Mark descentralizado (cena 10, 1:24); o rosto do chefe (cena 5); a Bridget cortada na borda esquerda (cena 12); o beijo apertado (cena 15). No vídeo 1 v4 foram resolvidos com `z<1`; no ritual v4, com cenas que cabem no padrão.
 - Também vale para os vídeos de cenas extras (pasta da Lisa, "reserva"): cortar as barras pretas, normalizar para 2338×990 e conferir o enquadramento do mesmo jeito.
 
 ## 1. Divisão de trabalho
