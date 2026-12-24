@@ -8,9 +8,9 @@ OUT = "ritual_capcut.mp4"; W, H, FPS = 1080, 1920, 30
 # --- linha do tempo da v4 (cortes medidos) ---
 SOLO = [(7.833, 10.2), (21.233, 24.733), (63.767, 87.6)]
 SOLO_CUTS = [65.9, 70.467, 72.367, 80.033, 83.1]          # cortes internos: zoom recomeca
-FLASH = [7.833, 10.2, 15.967, 21.233, 24.733, 63.767, 72.367, 80.033]   # trocas de tela com flash
+FLASH = [7.833, 10.2, 21.233, 24.733, 63.767, 72.367, 80.033]   # trocas de tela com flash
 SFX_ORDER = ["clique", "flash"]                          # alternados, como no video 1
-BW = (10.2, 15.967)                                      # "voce esta cansada de sofrer por amor..." em preto e branco
+BW = (0, 0)   # preto e branco so em close dela sozinha falando de crenca negativa (regra do Diego); no ritual nao ha esse close
 TONE = 63.767                                            # troca de tom da musica ("Acredite no poder dela")
 def in_solo(t): return any(a <= t < b for a, b in SOLO)
 def zoom_start(t):
