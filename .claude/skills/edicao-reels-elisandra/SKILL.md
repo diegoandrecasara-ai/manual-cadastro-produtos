@@ -186,3 +186,17 @@ Aprovado pelo Diego no Bridget Jones vídeo 1: "Isso mesmo... agora tu vai fazer
   - um trecho em preto e branco (frase de virada emocional);
   - transições com brilho/flash branco desfocado entre blocos (14 s, 72 s e 118 s no Bridget).
 - **Som:** clique e flash de câmera nas trocas de tela; a música muda de tom na virada (tensa → leve).
+
+### 9.1 Aplicar o estilo do CapCut do Diego num vídeo novo (sem edição dele)
+Pedido do Diego (24/12, ritual da virada): "use tudo isso nesse arquivo". Medido no Bridget vídeo 1 e aplicado no ritual v4 (`scripts/aplicar_estilo_capcut.py`):
+- **Flash nas trocas de tela** (dividida ↔ sozinha, e na entrada/saída do preto e branco): o brilho sobe em cerca de 0,23 s com desfoque, fica branco até o corte e volta em cerca de 0,33 s. Em telas sozinha longas, também um flash em cortes que mudam de assunto (ex.: "me segue", "eu sou Elisandra").
+- **Sons nos flashes, alternados:** "clique" (rajada de 4 cliques, último cerca de 0,12 s antes do corte) e "flash de câmera" (dois estalos separados por 0,113 s, cerca de 0,23 s antes do corte). Os modelos vêm de `sfx_extract.py`, com média dos 8 casos de cada som e redução da música.
+- **Zoom lento quando ela está sozinha:** de 1,0 a no máximo 1,18 (+0,045 por segundo), recomeçando em cada corte. Na tela dividida não tem zoom.
+- **Preto e branco** na frase de dor ("você está cansada de sofrer..."), entre dois flashes.
+- **Legendas:** Inter Medium 57 px, brancas, minúsculas e sem pontuação (nomes próprios com maiúscula), sombra escura desfocada, até 2 linhas equilibradas, passo de linha de 62 px. O centro fica em y=875 na tela dividida e em y=1500 com ela sozinha. Os blocos são frases curtas escritas à mão, com os tempos das palavras (whisper large-v3-turbo).
+- **Música:** a do Diego, separada com `music_extract.py` (subtrai a voz conhecida, aplica máscara contra vazamento e remove os efeitos sonoros embutidos).
+  - Intro calma desde o início.
+  - A música "entra" no 1º flash (alinhar o ponto de 10,17 s do vídeo 1 ao 1º corte).
+  - A troca de tom (106,27 s do vídeo 1) vai no fechamento (ritual: "Acredite no poder dela").
+  - Fade de 2 s no fim.
+- **Voz:** ×0,843 (como no mix dele). No fim, loudnorm em -17 LUFS (o mix dele).
