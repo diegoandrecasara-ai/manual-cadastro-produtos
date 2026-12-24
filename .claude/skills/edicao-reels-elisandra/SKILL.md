@@ -1,6 +1,6 @@
 ---
 name: edicao-reels-elisandra
-description: Edita os Reels da Elisandra Girardi (Jornada do Amor) no padrão aprovado pelo Diego - tela dividida em camadas com cenas do filme em cima, ela sozinha nas falas de autoridade, enquadramento nivelado, cortes sincronizados e respiro para a troca de música. Use quando pedirem para editar, cortar, montar ou revisar um vídeo dela sobre um filme, série ou história (gravação bruta + trailer/cenas). Não coloca legenda, música, preto e branco nem efeito de voz (isso fica com o Diego no CapCut).
+description: Edita os Reels da Elisandra Girardi (Jornada do Amor) no padrão aprovado pelo Diego - tela dividida em camadas com cenas do filme em cima, ela sozinha nas falas de autoridade, enquadramento nivelado, cortes sincronizados e respiro para a troca de música. Use quando pedirem para editar, cortar, montar ou revisar um vídeo dela sobre um filme, série ou história (gravação bruta + trailer/cenas). Não coloca legenda, música, preto e branco nem efeito de voz (isso fica com o Diego no CapCut). Também leva a edição que o Diego fez no CapCut sobre uma versão antiga para a versão corrigida (seção 9), para ele não refazer.
 ---
 
 # Edição dos Reels da Elisandra (padrão aprovado)
@@ -156,3 +156,33 @@ Medido na edição do Diego (grave de 30–150 Hz e tom):
 - [ ] Respiro antes do alívio.
 - [ ] Prancha e prévia entregues; lembrete de voltar os arquivos do Drive para Restrito.
 - [ ] Guia atualizado com o que mudou.
+
+## 9. Levar a edição do CapCut para a versão corrigida (padrão desde 24/12/2026)
+
+Aprovado pelo Diego no Bridget Jones vídeo 1: "Isso mesmo... agora tu vai fazer sempre nesse padrão."
+
+**Quando usar:** o Diego manda o vídeo já editado no CapCut (legendas, música, efeitos de som, transições, zooms, preto e branco) feito em cima de uma versão minha antiga, e depois a versão foi corrigida (enquadramento, troca de cena). Ele **não refaz** a edição: eu levo a edição dele para a versão nova.
+
+**Como fazer** (`scripts/capcut_transfer.py capcut.mp4 antiga.mp4 nova.mp4 saida.mp4`):
+1. **Descobrir em qual versão ele editou:** comparar quadros do vídeo dele com as minhas versões (diferença média na parte de cima). A que dá ~3–7 é a base (no Bridget, a v3). Conferir que a duração e o número de quadros são iguais e que o alinhamento é de 0 quadro, comparando a parte de baixo nos deslocamentos -2 a +2.
+2. **Áudio:** é o dele, copiado sem recodificar: voz, música com a troca de tom, flash de câmera e cliques nas trocas de tela, transições.
+3. **Imagem:** os quadros em que a parte do filme não mudou entre a versão antiga e a nova saem iguais aos dele. Nos quadros que mudaram:
+   - a parte do filme (até y=1010 em 1080×1920) vem da versão nova;
+   - ganho e deslocamento por canal são ajustados para ficar com a cor e o brilho do quadro dele (filtro e fade);
+   - as legendas dele (faixa y 760–1010 na tela dividida) são recortadas e postas por cima;
+   - a junção com a parte de baixo fica suave.
+4. **Transições do CapCut** (flash, zoom, desfoque) nos quadros alterados: se o ajuste não vale (ganho < 0,7 ou resíduo alto), manter o quadro dele. No flash o conteúdo antigo já está irreconhecível.
+5. **Não usar diferença simples** (capcut + nova − antiga): deixou "fantasma" do enquadramento antigo (testado e recusado).
+6. **Conferir antes de entregar:**
+   - cada cena trocada, quadro a quadro, com a legenda legível por cima;
+   - as transições perto das cenas trocadas;
+   - áudio igual ao do arquivo dele.
+7. **Entregar** em 1080×1920 ("FINAL com edição do CapCut") mais a prévia. Avisar que legenda e efeitos têm a resolução do arquivo dele: se ele exportar em 720p, pedir 1080p para legenda mais nítida.
+
+**Estilo da edição do Diego** (referência, Bridget Jones vídeo 1):
+- **Legenda:** branca, minúscula, fonte sem serifa pequena, com sombra escura, frase curta de 1 a 2 linhas. Na tela dividida fica na junção do filme com a Elisandra; com ela sozinha, na altura do peito.
+- **Imagem:**
+  - zoom-in leve nos planos dela sozinha;
+  - um trecho em preto e branco (frase de virada emocional);
+  - transições com brilho/flash branco desfocado entre blocos (14 s, 72 s e 118 s no Bridget).
+- **Som:** clique e flash de câmera nas trocas de tela; a música muda de tom na virada (tensa → leve).
