@@ -8,9 +8,9 @@ PLAN = [
     ("Ela estava cansada", [R("c01", 0.2, 4.4, .72)]),                         # CENA 1
     ("Entao fez um acordo", [R("c02", 0.3, 6.8, .5)]),                        # CENA 2
     ("Que recado", [R("c03", 0.1, 5.15, .5)]),                                # CENA 3
-    ("A Bridget comecou o ano", [R("c04", 0.1, 8.6, .5)]),                    # CENA 4
+    ("A Bridget comecou o ano", [R("c04", 0.1, 7.1, .5), R("c04", 7.15, 8.6, .63)]),  # CENA 4: close final com a cabeca inteira
     ("Encontrar um homem", None),
-    ("So que ai apareceu", [R("c05", 0.1, 2.7, .5), R("c05", 2.8, 3.5, .67), R("c05", 3.6, 4.48, .5)]),                         # CENA 5
+    ("So que ai apareceu", [R("c05", 0.1, 2.6, .5), R("c05", 3.62, 4.5, .5)]),  # CENA 5: sem o plano curto do escritorio (troca picada)                         # CENA 5
     ("Os sinais estavam", [R("c06", 0.1, 2.75, .5)]),                         # CENA 6
     ("mas mesmo assim", [R("c07", 3.4, 6.1, .5)]),                            # CENA 7
     ("Ate descobrir", [R("c08", 9.6, 11.35, .5), R("c08", 13.15, 14.5, .5)]),  # CENA 8

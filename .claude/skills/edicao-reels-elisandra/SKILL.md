@@ -200,3 +200,9 @@ Pedido do Diego (24/12, ritual da virada): "use tudo isso nesse arquivo". Medido
   - A troca de tom (106,27 s do vídeo 1) vai no fechamento (ritual: "Acredite no poder dela").
   - Fade de 2 s no fim.
 - **Voz:** ×0,843 (como no mix dele). No fim, loudnorm em -17 LUFS (o mix dele).
+
+### 9.2 Erros a evitar (Bridget vídeo 1, 27/12)
+- **Sub-clipe não pode passar do corte do filme:** um quadro a mais vira 5 a 7 quadros com a câmera lenta. Achar os cortes com `select='gt(scene,0.3)',showinfo` e terminar cada sub-clipe pelo menos 0,03 s antes do corte.
+- **Nada de plano com menos de cerca de 1 s no meio da tela dividida** (o escritório de 0,7 s na cena 5): o Diego achou a troca picada, "não fica harmonizada". Melhor dois planos com câmera lenta leve.
+- **Close dentro de um clipe longo:** conferir o enquadramento de cada plano (no close final da cena 4, o rosto da Bridget ficava cortado na beirada). Se precisar, separar o close num sub-clipe com outro cx.
+- **Legenda do CapCut errada** (palavra repetida, nome errado como "Marky"): corrigir na própria legenda dele com `scripts/fix_legenda.py`, que corta a palavra e recentraliza a linha mantendo a fonte dele. Conferir sempre as legendas contra a transcrição.
